@@ -58,8 +58,16 @@ CORS_ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in _cors_origins.s
 if _render_external_url and _render_external_url not in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append(_render_external_url)
 
+# Allow Render deploys + local dev (localhost → production API testing)
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://[a-zA-Z0-9-]+\.onrender\.com$",
+    r"^http://localhost(:\d+)?$",
+    r"^http://127\.0\.0\.1(:\d+)?$",
+]
+
 CORS_ALLOW_ALL_ORIGINS = DEBUG and os.environ.get("CORS_ALLOW_ALL_ORIGINS", "").lower() in ("true", "1", "yes")
-CORS_ALLOW_CREDENTIALS = True
+# Token auth uses Authorization header, not cookies — no credentials needed
+CORS_ALLOW_CREDENTIALS = False
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",

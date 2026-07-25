@@ -1,2 +1,3 @@
-// API Base URL configuration for single-service or dual-service deployment
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+// Same-origin in production (empty base URL). Set VITE_API_BASE_URL only for split deploys.
+const configuredBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+export const API_BASE_URL = configuredBase;
