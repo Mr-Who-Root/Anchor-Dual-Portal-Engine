@@ -5,7 +5,7 @@ from .models import UserProfile, CrisisAlert
 
 class SignupSerializer(serializers.Serializer):
     email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, min_length=4)
+    password = serializers.CharField(write_only=True, min_length=8)
     name = serializers.CharField(max_length=150)
     role = serializers.ChoiceField(choices=["USER", "CAREGIVER"])
 

@@ -1,42 +1,55 @@
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.authentication import TokenAuthentication
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 
 from .models import UserProfile, CrisisAlert
 from .serializers import (
     SignupSerializer, LoginSerializer, CaregiverConfigSerializer,
-    TriageRequestSerializer, TriageResponseSerializer,
-    CoPilotRequestSerializer, CoPilotResponseSerializer,
+    TriageRequestSerializer,
+    CoPilotRequestSerializer,
     AlertSerializer, UserAlertSerializer,
 )
 from .gemini_client import triage_with_gemini, copilot_with_gemini
 from .email_service import send_email_alert
+from .auth_utils import issue_auth_token, resolve_user_from_request, require_user_profile
+
+
+def _serialize_user(user, profile):
+    return {
+        "email": user.email,
+        "name": user.first_name,
+        "role": profile.role,
+        "caregiver_email": profile.caregiver_email,
+        "caregiver_name": profile.caregiver_name,
+    }
 
 
 # ------------------- AUTH -------------------
 
 @api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def signup(request):
     serializer = SignupSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     user = serializer.save()
     profile = user.profile
+    token = issue_auth_token(user)
 
     return Response({
         "message": "User created successfully",
-        "user": {
-            "email": user.email,
-            "name": user.first_name,
-            "role": profile.role,
-            "caregiver_email": profile.caregiver_email,
-            "caregiver_name": profile.caregiver_name,
-        }
+        "token": token,
+        "user": _serialize_user(user, profile),
     }, status=status.HTTP_201_CREATED)
 
 
 @api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def login(request):
     serializer = LoginSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -51,83 +64,77 @@ def login(request):
             status=status.HTTP_401_UNAUTHORIZED,
         )
 
-    profile = getattr(user, "profile", None)
-    if not profile:
-        profile = UserProfile.objects.create(user=user, role="USER")
+    user, profile = require_user_profile(user)
+    token = issue_auth_token(user)
 
     return Response({
         "message": "Login successful",
-        "user": {
-            "email": user.email,
-            "name": user.first_name,
-            "role": profile.role,
-            "caregiver_email": profile.caregiver_email,
-            "caregiver_name": profile.caregiver_name,
-        }
+        "token": token,
+        "user": _serialize_user(user, profile),
     })
+
+
+@api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def logout(request):
+    if hasattr(request.user, "auth_token"):
+        request.user.auth_token.delete()
+    return Response({"message": "Logged out successfully"})
 
 
 # ------------------- CAREGIVER CONFIG -------------------
 
 @api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def configure_caregiver(request):
-    user_email = request.query_params.get("user_email", "").lower().strip()
-    if not user_email:
-        return Response({"detail": "user_email query param required"}, status=400)
+    user = resolve_user_from_request(
+        request,
+        request.query_params.get("user_email"),
+    )
+    if user is None:
+        return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
     serializer = CaregiverConfigSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    try:
-        user = User.objects.get(email=user_email)
-    except User.DoesNotExist:
-        return Response({"detail": "User not found"}, status=404)
-
-    profile, _ = UserProfile.objects.get_or_create(user=user, defaults={"role": "USER"})
+    user, profile = require_user_profile(user)
     profile.caregiver_email = serializer.validated_data["caregiver_email"].lower().strip()
     profile.caregiver_name = serializer.validated_data["caregiver_name"]
     profile.save()
 
     return Response({
         "message": "Caregiver configured successfully",
-        "user": {
-            "email": user.email,
-            "name": user.first_name,
-            "role": profile.role,
-            "caregiver_email": profile.caregiver_email,
-            "caregiver_name": profile.caregiver_name,
-        }
+        "user": _serialize_user(user, profile),
     })
 
 
 # ------------------- USER CRISIS TRIAGE -------------------
 
 @api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def user_triage(request):
-    user_email = request.query_params.get("user_email", "").lower().strip()
     serializer = TriageRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     input_text = serializer.validated_data["input_text"]
 
-    # Resolve user
-    user = None
+    user = resolve_user_from_request(
+        request,
+        request.query_params.get("user_email"),
+    )
     profile = None
     user_name = "User"
     caregiver_email = None
 
-    if user_email:
-        try:
-            user = User.objects.get(email=user_email)
-            profile = getattr(user, "profile", None)
-            user_name = user.first_name or user_email.split("@")[0].capitalize()
-            caregiver_email = profile.caregiver_email if profile else None
-        except User.DoesNotExist:
-            user_name = user_email.split("@")[0].capitalize()
+    if user:
+        profile = getattr(user, "profile", None)
+        user_name = user.first_name or user.email.split("@")[0].capitalize()
+        caregiver_email = profile.caregiver_email if profile else None
 
-    # Try Gemini first
     result = triage_with_gemini(user_name, input_text)
 
-    # Fallback if Gemini unavailable
     if not result:
         text_lower = input_text.lower()
         if any(kw in text_lower for kw in ["relapse", "overwhelming", "panic", "emergency"]):
@@ -149,7 +156,6 @@ def user_triage(request):
             "caregiver_script": action,
         }
 
-    # Persist to database
     if user:
         CrisisAlert.objects.create(
             user=user,
@@ -159,7 +165,6 @@ def user_triage(request):
             caregiver_script=result["caregiver_script"],
         )
 
-    # Send email to caregiver
     if caregiver_email:
         send_email_alert(
             to_email=caregiver_email,
@@ -176,48 +181,52 @@ def user_triage(request):
 # ------------------- CAREGIVER PORTAL -------------------
 
 @api_view(["GET"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def user_alerts(request):
-    user_email = request.query_params.get("user_email", "").lower().strip()
-    if not user_email:
-        return Response({"detail": "user_email query param required"}, status=400)
+    user = resolve_user_from_request(
+        request,
+        request.query_params.get("user_email"),
+    )
+    if user is None:
+        return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
-    user_obj = User.objects.filter(email__iexact=user_email).first()
-    if not user_obj:
-        return Response([])
-
-    alerts = CrisisAlert.objects.filter(user=user_obj)[:25]
+    alerts = CrisisAlert.objects.filter(user=user)[:25]
     serializer = UserAlertSerializer(alerts, many=True)
     return Response(serializer.data)
 
 
 @api_view(["GET"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def caregiver_alerts(request):
-    caregiver_email = request.query_params.get("caregiver_email", "").lower().strip()
+    user = resolve_user_from_request(
+        request,
+        request.query_params.get("caregiver_email"),
+    )
+    if user is None:
+        return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
-    if not caregiver_email:
-        alerts = CrisisAlert.objects.all()
-    else:
-        # Find users linked to this caregiver
-        linked_profiles = UserProfile.objects.filter(caregiver_email=caregiver_email)
-        linked_user_ids = linked_profiles.values_list("user_id", flat=True)
-        alerts = CrisisAlert.objects.filter(user_id__in=linked_user_ids)
+    caregiver_email = user.email.lower().strip()
+    linked_profiles = UserProfile.objects.filter(caregiver_email__iexact=caregiver_email)
+    linked_user_ids = linked_profiles.values_list("user_id", flat=True)
+    alerts = CrisisAlert.objects.filter(user_id__in=linked_user_ids)
 
     serializer = AlertSerializer(alerts, many=True)
     return Response(serializer.data)
 
 
 @api_view(["POST"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
 def caregiver_copilot(request):
     serializer = CoPilotRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     situation = serializer.validated_data["situation_description"]
-
     alert_id = serializer.validated_data.get("alert_id")
 
-    # Try Gemini first
     result = copilot_with_gemini(situation)
 
-    # Fallback
     if not result:
         sit = situation.lower()
         if any(kw in sit for kw in ["lock", "room", "door"]):
@@ -251,7 +260,6 @@ def caregiver_copilot(request):
             "recommended_tone": tone,
         }
 
-    # Save to database if alert_id is provided
     if alert_id:
         try:
             alert_obj = CrisisAlert.objects.filter(id=alert_id).first()
@@ -267,6 +275,8 @@ def caregiver_copilot(request):
 # ------------------- HEALTH -------------------
 
 @api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def health_check(request):
     return Response({
         "status": "ok",

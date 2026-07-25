@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import AuthScreen from './components/AuthScreen';
 import UserPortal from './components/UserPortal';
 import CaregiverPortal from './components/CaregiverPortal';
+import { apiFetch } from './api';
 
 const USER_STORAGE_KEY = 'bridgeway-user';
 
 function loadStoredUser() {
   try {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const user = raw ? JSON.parse(raw) : null;
+    return user?.token ? user : null;
   } catch {
     return null;
   }
@@ -30,7 +32,12 @@ export default function App() {
     setCurrentUser(userData);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await apiFetch('/api/v1/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session even if the network call fails.
+    }
     clearStoredUser();
     setCurrentUser(null);
   };

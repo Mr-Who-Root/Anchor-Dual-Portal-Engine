@@ -8,7 +8,7 @@ import {
   Lock,
   User,
 } from 'lucide-react';
-import { API_BASE_URL } from '../config';
+import { apiFetch } from '../api';
 import MagicRings from './MagicRings';
 
 export default function AuthScreen({ onLoginSuccess }) {
@@ -35,27 +35,25 @@ export default function AuthScreen({ onLoginSuccess }) {
     setLoading(true);
 
     const endpoint = isSignup
-      ? `${API_BASE_URL}/api/v1/auth/signup`
-      : `${API_BASE_URL}/api/v1/auth/login`;
+      ? '/api/v1/auth/signup'
+      : '/api/v1/auth/login';
     const payload = isSignup
       ? { name, email, password, role: activeRole }
       : { email, password };
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.detail || 'Authentication failed');
+        throw new Error(data.detail || data.password?.[0] || 'Authentication failed');
       }
 
-      onLoginSuccess(
-        data.user || { name: name || email.split('@')[0], email, role: activeRole }
-      );
+      const user = data.user || { name: name || email.split('@')[0], email, role: activeRole };
+      onLoginSuccess({ ...user, token: data.token });
     } catch (err) {
       setErrorMsg(err.message);
     } finally {

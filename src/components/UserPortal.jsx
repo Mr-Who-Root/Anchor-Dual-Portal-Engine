@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Mic, MicOff, ShieldAlert, Heart, Settings, Send, CheckCircle2, AlertCircle, HeartPulse, UserX, UserCheck, Play, Pause, Zap, History, X, Clock, RefreshCw, Volume2 } from 'lucide-react';
-import { API_BASE_URL } from '../config';
+import { Mic, MicOff, ShieldAlert, Heart, Settings, Send, CheckCircle2, AlertCircle, HeartPulse, UserX, UserCheck, Play, Pause, Zap, Volume2, LogOut } from 'lucide-react';
+import { apiFetch } from '../api';
+import { useModalA11y } from '../hooks/useModalA11y';
 import Strands from './Strands';
 
 export default function UserPortal({ user, onUpdateUser, onLogout }) {
@@ -22,9 +23,13 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
   const [alertSuccess, setAlertSuccess] = useState(false);
   const [triageError, setTriageError] = useState('');
 
-  const [showRecentAlerts, setShowRecentAlerts] = useState(false);
-  const [recentAlerts, setRecentAlerts] = useState([]);
-  const [alertsLoading, setAlertsLoading] = useState(false);
+  const closeSettingsModal = useCallback(() => {
+    if (user.caregiver_email) {
+      setShowSettingsModal(false);
+    }
+  }, [user.caregiver_email]);
+
+  const settingsModalRef = useModalA11y(showSettingsModal, closeSettingsModal);
 
   // Audio / Speech Synthesis State
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -188,9 +193,8 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
     e.preventDefault();
     setConfigSaving(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/user/configure-caregiver?user_email=${encodeURIComponent(user.email)}`, {
+      const res = await apiFetch('/api/v1/user/configure-caregiver', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           caregiver_name: caregiverName,
           caregiver_email: caregiverEmail
@@ -211,37 +215,6 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
     }
   };
 
-  const fetchRecentAlerts = useCallback(async () => {
-    setAlertsLoading(true);
-    try {
-      const res = await fetch(
-        `${API_BASE_URL}/api/v1/user/alerts?user_email=${encodeURIComponent(user.email)}`
-      );
-      if (!res.ok) throw new Error('Failed to load alerts');
-      const data = await res.json();
-      setRecentAlerts(data);
-    } catch (err) {
-      console.error('Fetch recent alerts error:', err);
-    } finally {
-      setAlertsLoading(false);
-    }
-  }, [user.email]);
-
-  const openRecentAlerts = () => {
-    setShowRecentAlerts(true);
-    fetchRecentAlerts();
-  };
-
-  const formatAlertTime = (timestamp) => {
-    if (!timestamp) return '';
-    return new Date(timestamp).toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  };
-
   // Process Crisis Trigger (Zero-Typing or Voice)
   const triggerCrisis = async (customText = null, triggerId = 'manual') => {
     const textToSubmit = customText || inputText || "Emergency: I feel an overwhelming urge and need immediate grounding help.";
@@ -252,9 +225,8 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
     setTriageError('');
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/user/triage?user_email=${encodeURIComponent(user.email)}`, {
+      const res = await apiFetch('/api/v1/user/triage', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ input_text: textToSubmit })
       });
 
@@ -264,9 +236,6 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
       setTriageResult(data);
       setAlertSuccess(Boolean(user.caregiver_email));
       speakGroundingScript(data.user_grounding_script);
-      if (showRecentAlerts) {
-        fetchRecentAlerts();
-      }
     } catch (err) {
       console.error('Crisis trigger error:', err);
       setTriageError(err.message || 'Could not reach grounding support. Please try again.');
@@ -379,66 +348,62 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
     <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 selection:bg-zinc-200">
       
       {/* Top Header */}
-      <header className="border-b border-zinc-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-30 px-4 md:px-8 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <header className="border-b border-zinc-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-30 px-4 md:px-8 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" role="banner">
+        <div className="flex items-center gap-3 min-w-0">
           <img
             src="/bridgeway-logo.png"
             alt="BridgeWay Logo"
-            className="w-8 h-8 rounded-lg border border-zinc-200 object-cover"
+            className="w-8 h-8 rounded-lg border border-zinc-200 object-cover shrink-0"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-semibold text-zinc-900 text-sm">BridgeWay Recovery Portal</h2>
-              <span className="px-2 py-0.5 rounded bg-zinc-200 text-zinc-600 border border-zinc-300/60 text-[10px] font-medium uppercase tracking-wider">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <h2 className="font-semibold text-zinc-900 text-sm leading-tight">
+                <span className="sm:hidden">BridgeWay</span>
+                <span className="hidden sm:inline">BridgeWay Recovery Portal</span>
+              </h2>
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded bg-zinc-200 text-zinc-600 border border-zinc-300/60 text-[10px] font-medium uppercase tracking-wider">
                 User
               </span>
             </div>
-            <p className="text-zinc-500 text-[11px]">
+            <p className="text-zinc-500 text-[11px] truncate max-w-[200px] sm:max-w-none">
               {user.name || user.email}
             </p>
           </div>
         </div>
 
         {/* Header Actions */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={openRecentAlerts}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 text-xs font-medium transition"
-          >
-            <History className="w-3.5 h-3.5 text-zinc-500" />
-            <span className="hidden sm:inline">Recent Alerts</span>
-          </button>
-
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 self-end sm:self-auto">
           <button
             type="button"
             onClick={() => setShowSettingsModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 text-xs font-medium transition relative"
-            title="Settings"
+            className="flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 text-xs font-medium transition relative"
+            aria-label="Application settings"
           >
             <Settings className="w-3.5 h-3.5 text-zinc-500" />
             <span className="hidden sm:inline">Settings</span>
             {!user.caregiver_email && (
-              <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-amber-500 absolute top-0.5 right-0.5 sm:-top-0.5 sm:-right-0.5 animate-pulse" />
             )}
           </button>
 
           <button
             type="button"
             onClick={onLogout}
-            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-xs font-medium border border-zinc-200 transition"
+            className="flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-xs font-medium border border-zinc-200 transition"
+            aria-label="Log out"
           >
-            Logout
+            <LogOut className="w-3.5 h-3.5 sm:hidden" />
+            <span className="hidden sm:inline">Logout</span>
           </button>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center space-y-7">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center space-y-7" role="main">
         
         {/* Caregiver Setup Banner if unconfigured */}
         {!user.caregiver_email && (
-          <div className="w-full p-3 rounded-xl bg-white border border-zinc-200 flex items-center justify-between text-zinc-700 text-xs">
+          <div className="w-full p-3 rounded-xl bg-white border border-zinc-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-zinc-700 text-xs">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
               <span>Caregiver setup required: Configure caregiver details for direct crisis notifications.</span>
@@ -482,7 +447,13 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
               onTouchStart={handlePressStart}
               onTouchEnd={handlePressEnd}
               disabled={loading}
-              className={`w-36 h-36 md:w-44 md:h-44 rounded-full bg-white hover:bg-zinc-100 border-2 transition-all transform active:scale-95 cursor-pointer group flex flex-col items-center justify-center gap-2 text-zinc-900 shadow-lg ${
+              aria-label={
+                isListening
+                  ? 'Listening for crisis statement. Release or tap to send.'
+                  : 'Crisis alert. Tap or hold to talk.'
+              }
+              aria-pressed={isListening}
+              className={`w-40 h-40 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full bg-white hover:bg-zinc-100 border-2 transition-all transform active:scale-95 cursor-pointer group flex flex-col items-center justify-center gap-1.5 px-3 text-zinc-900 shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
                 isListening
                   ? 'border-rose-500 bg-rose-950/40 ring-4 ring-rose-500/20'
                   : 'border-rose-600/40 hover:border-rose-500'
@@ -503,14 +474,14 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                 </div>
               )}
 
-              <span className="font-semibold text-xs md:text-sm uppercase tracking-wider text-zinc-800">
+              <span className="font-semibold text-[10px] sm:text-xs md:text-sm uppercase tracking-wider text-zinc-800 text-center leading-tight">
                 {isListening
                   ? 'LISTENING...'
                   : loading && activeTrigger === 'crisis'
                   ? "WE'RE WITH YOU..."
                   : 'CRISIS ALERT'}
               </span>
-              <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
+              <span className="text-[9px] sm:text-[10px] text-zinc-500 uppercase tracking-wider text-center leading-tight max-w-[7rem] sm:max-w-none">
                 {isListening ? 'Release or Tap to send' : 'Tap or Hold to Talk'}
               </span>
             </button>
@@ -640,7 +611,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
         </div>
 
         {loading && (
-          <div className="w-full max-w-xl bg-white/80 border border-zinc-200 rounded-2xl p-7 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[170px] backdrop-blur-md">
+          <div className="w-full max-w-xl bg-white/80 border border-zinc-200 rounded-2xl p-7 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[170px] backdrop-blur-md" role="status" aria-live="polite">
             {/* Animated Strands Background */}
             <div className="absolute inset-0 pointer-events-none opacity-90">
               <Strands
@@ -667,14 +638,14 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
         )}
 
         {triageError && !loading && (
-          <div className="w-full max-w-xl p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs">
+          <div className="w-full max-w-xl p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs" role="alert">
             {triageError}
           </div>
         )}
 
         {/* Gemini Grounding Output */}
         {triageResult && !loading && (
-          <div className="w-full max-w-xl bg-white border border-zinc-200 rounded-2xl p-5 shadow-xl space-y-4">
+          <div className="w-full max-w-xl bg-white border border-zinc-200 rounded-2xl p-5 shadow-xl space-y-4" aria-live="polite">
             <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3">
               <h3 className="font-semibold text-zinc-900 text-xs uppercase tracking-wider">Grounding Script</h3>
               <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm ${
@@ -733,8 +704,14 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
 
       {/* Settings Modal (Caregiver & Voice Customization) */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-zinc-200 rounded-2xl p-6 shadow-2xl relative space-y-4">
+        <div className="fixed inset-0 z-50 bg-zinc-900/30 backdrop-blur-sm flex items-center justify-center p-4" role="presentation">
+          <div
+            ref={settingsModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-modal-title"
+            className="w-full max-w-md bg-white border border-zinc-200 rounded-2xl p-6 shadow-2xl relative space-y-4"
+          >
             
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3">
@@ -743,7 +720,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                   <Settings className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-900">Application Settings</h3>
+                  <h3 id="settings-modal-title" className="text-sm font-semibold text-zinc-900">Application Settings</h3>
                   <p className="text-zinc-500 text-xs">Caregiver alerts & voice customization</p>
                 </div>
               </div>
@@ -751,7 +728,8 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
               {user.caregiver_email && (
                 <button
                   type="button"
-                  onClick={() => setShowSettingsModal(false)}
+                  onClick={closeSettingsModal}
+                  aria-label="Close settings"
                   className="p-1 rounded-lg hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition text-xs"
                 >
                   ✕
@@ -823,7 +801,8 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                   {user.caregiver_email && (
                     <button
                       type="button"
-                      onClick={() => setShowSettingsModal(false)}
+                      onClick={closeSettingsModal}
+                  aria-label="Close settings"
                       className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 text-xs font-medium transition"
                     >
                       Cancel
@@ -896,6 +875,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                   <button
                     type="button"
                     onClick={() => setShowSettingsModal(false)}
+                    aria-label="Close settings"
                     className="px-4 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-semibold text-white text-xs transition border border-zinc-700 shadow-sm"
                   >
                     Done
@@ -908,83 +888,6 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
         </div>
       )}
 
-      {/* Recent Alerts Panel */}
-      {showRecentAlerts && (
-        <div className="fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg max-h-[85vh] bg-white border border-zinc-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200/80">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-900">Recent Alerts</h3>
-                <p className="text-zinc-500 text-xs mt-0.5">Your past crisis triage history</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={fetchRecentAlerts}
-                  disabled={alertsLoading}
-                  className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 transition disabled:opacity-50"
-                  title="Refresh"
-                >
-                  <RefreshCw className={`w-4 h-4 ${alertsLoading ? 'animate-spin' : ''}`} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowRecentAlerts(false)}
-                  className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 transition"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {alertsLoading && recentAlerts.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 gap-3">
-                  <div className="w-7 h-7 border-2 border-rose-500/30 border-t-rose-400 rounded-full animate-spin" />
-                  <p className="text-xs text-zinc-500">Loading your alerts...</p>
-                </div>
-              ) : recentAlerts.length === 0 ? (
-                <div className="text-center py-12 px-4">
-                  <History className="w-8 h-8 text-zinc-400 mx-auto mb-3" />
-                  <p className="text-sm font-semibold text-zinc-800">No alerts found</p>
-                  <p className="text-xs text-zinc-500 mt-1">Your crisis history will appear here after using triage.</p>
-                </div>
-              ) : (
-                recentAlerts.map((alert) => (
-                  <div
-                    key={alert.id}
-                    className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-zinc-500 text-[11px]">
-                        <Clock className="w-3 h-3" />
-                        <span>{formatAlertTime(alert.timestamp)}</span>
-                      </div>
-                      <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 shadow-sm ${
-                        alert.risk_level === 'HIGH_CRISIS'
-                          ? 'bg-rose-600 text-white border border-rose-700'
-                          : alert.risk_level === 'MODERATE'
-                          ? 'bg-amber-600 text-white border border-amber-700'
-                          : 'bg-emerald-600 text-white border border-emerald-700'
-                      }`}>
-                        {alert.risk_level}
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-700 italic leading-relaxed">
-                      &ldquo;{alert.input_text}&rdquo;
-                    </p>
-                    {alert.user_grounding_script && (
-                      <p className="text-xs text-zinc-800 font-medium leading-relaxed border-t border-zinc-200/80 pt-2">
-                        {alert.user_grounding_script}
-                      </p>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -26,7 +26,7 @@ import {
   Settings,
   Heart
 } from 'lucide-react';
-import { API_BASE_URL } from '../config';
+import { apiFetch } from '../api';
 import Strands from './Strands';
 
 export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
@@ -105,11 +105,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
 
   const fetchAlerts = async () => {
     try {
-      const res = await fetch(
-        `${API_BASE_URL}/api/v1/caregiver/alerts?caregiver_email=${encodeURIComponent(
-          user.email
-        )}`
-      );
+      const res = await apiFetch('/api/v1/caregiver/alerts');
       if (res.ok) {
         const data = await res.json();
         setAlerts(data);
@@ -152,9 +148,8 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
     setCopiedScript(false);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/caregiver/copilot`, {
+      const res = await apiFetch('/api/v1/caregiver/copilot', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           situation_description: queryText,
           alert_id: alertId || null,
