@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 # Load .env from project root (two levels above this settings file)
@@ -17,9 +18,19 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,.onrender.com",
+    ).split(",")
     if host.strip()
 ]
+
+# Render sets RENDER_EXTERNAL_URL automatically (e.g. https://your-app.onrender.com)
+_render_external_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+if _render_external_url:
+    _render_host = urlparse(_render_external_url).hostname
+    if _render_host and _render_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_render_host)
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -42,9 +53,23 @@ MIDDLEWARE = [
 ROOT_URLCONF = "anchor.urls"
 
 _cors_origins = os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
-CORS_ALLOWED_ORIGINS = [origin.strip() for origin in _cors_origins.split(",") if origin.strip()]
-CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in _cors_origins.split(",") if origin.strip()]
+
+if _render_external_url and _render_external_url not in CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS.append(_render_external_url)
+
+CORS_ALLOW_ALL_ORIGINS = DEBUG and os.environ.get("CORS_ALLOW_ALL_ORIGINS", "").lower() in ("true", "1", "yes")
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
 
 if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
