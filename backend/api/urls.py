@@ -1,0 +1,12 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("auth/signup", views.signup),
+    path("auth/login", views.login),
+    path("user/configure-caregiver", views.configure_caregiver),
+    path("user/triage", views.user_triage),
+    path("caregiver/alerts", views.caregiver_alerts),
+    path("caregiver/copilot", views.caregiver_copilot),
+    path("health", views.health_check),
+]

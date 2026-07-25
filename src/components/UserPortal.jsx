@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, ShieldAlert, Heart, Settings, Send, CheckCircle2, Sparkles, AlertTriangle, RefreshCw, UserCheck, Play, Pause } from 'lucide-react';
+import { Mic, MicOff, ShieldAlert, Heart, Settings, Send, CheckCircle2, AlertCircle, HeartPulse, UserX, UserCheck, Play, Pause, Zap } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole }) {
   const [showConfigModal, setShowConfigModal] = useState(
@@ -54,7 +55,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
 
   const toggleSpeechRecognition = () => {
     if (!recognitionRef.current) {
-      alert('Speech recognition is not supported in this browser. You can type your distress prompt below.');
+      alert('Speech recognition is not supported in this browser. You can type your distress statement below.');
       return;
     }
 
@@ -72,7 +73,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
     e.preventDefault();
     setConfigSaving(true);
     try {
-      const res = await fetch(`/api/v1/user/configure-caregiver?user_email=${encodeURIComponent(user.email)}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/user/configure-caregiver?user_email=${encodeURIComponent(user.email)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -103,7 +104,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
     setAlertSuccess(false);
 
     try {
-      const res = await fetch(`/api/v1/user/triage?user_email=${encodeURIComponent(user.email)}`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/user/triage?user_email=${encodeURIComponent(user.email)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ input_text: textToSubmit })
@@ -125,10 +126,10 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
   // Speak script via SpeechSynthesis (TTS)
   const speakGroundingScript = (text) => {
     if (!synthRef.current) return;
-    synthRef.current.cancel(); // Stop any ongoing speech
+    synthRef.current.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.88; // Slower, calmer pitch
+    utterance.rate = 0.88;
     utterance.pitch = 0.95;
 
     utterance.onstart = () => setIsPlayingAudio(true);
@@ -149,37 +150,31 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col relative overflow-hidden selection:bg-indigo-500 selection:text-white">
-      {/* Dark Indigo Recovery Background Elements */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-indigo-950/40 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-blue-950/30 rounded-full blur-[120px] pointer-events-none"></div>
-
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col relative selection:bg-slate-700">
       {/* Navigation Header */}
-      <header className="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-xl sticky top-0 z-30 px-4 md:px-8 py-3.5 flex items-center justify-between">
+      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 px-4 md:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold shadow-lg shadow-indigo-600/20">
+          <div className="w-9 h-9 rounded-lg bg-indigo-950 border border-indigo-800/80 flex items-center justify-center text-indigo-400 font-bold">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-bold text-slate-100 tracking-tight text-base md:text-lg">Anchor Recovery Portal</h2>
-              <span className="px-2 py-0.5 rounded-full bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 text-[11px] font-semibold uppercase tracking-wider">
-                User Mode
+              <h2 className="font-bold text-slate-100 text-base">Anchor Recovery Portal</h2>
+              <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold uppercase tracking-wider">
+                User
               </span>
             </div>
-            <p className="text-slate-400 text-xs flex items-center gap-1.5 mt-0.5">
-              <span>Logged in as: <strong>{user.name || user.email}</strong></span>
+            <p className="text-slate-400 text-xs mt-0.5">
+              User: <strong>{user.name || user.email}</strong>
             </p>
           </div>
         </div>
 
-        {/* Header Right Actions */}
+        {/* Header Actions */}
         <div className="flex items-center gap-2 md:gap-3">
-          {/* Caregiver Config Pill */}
           <button
             onClick={() => setShowConfigModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-slate-300 text-xs font-medium transition"
-            title="Configure Caregiver"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition"
           >
             <UserCheck className="w-3.5 h-3.5 text-teal-400" />
             <span className="hidden sm:inline">
@@ -190,15 +185,15 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
 
           <button
             onClick={onSwitchRole}
-            className="px-3 py-1.5 rounded-xl bg-teal-950/60 border border-teal-800/60 hover:bg-teal-900/60 text-teal-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition"
           >
             <Heart className="w-3.5 h-3.5 text-teal-400" />
-            <span className="hidden sm:inline">Switch to Caregiver Portal</span>
+            <span className="hidden sm:inline">Switch to Caregiver</span>
           </button>
 
           <button
             onClick={onLogout}
-            className="px-3 py-1.5 rounded-xl bg-slate-800/60 hover:bg-slate-700/60 text-slate-400 hover:text-slate-200 text-xs font-medium transition"
+            className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs font-medium border border-slate-800 transition"
           >
             Logout
           </button>
@@ -206,78 +201,73 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center z-10 space-y-8">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center space-y-8">
         
-        {/* Caregiver Config Alert Banner (If not set up) */}
+        {/* Caregiver Setup Banner if unconfigured */}
         {!user.caregiver_email && (
-          <div className="w-full p-4 rounded-2xl bg-amber-950/50 border border-amber-800/60 flex items-center justify-between text-amber-200 text-xs md:text-sm">
-            <div className="flex items-center gap-2.5">
-              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
-              <span><strong>Caregiver setup needed:</strong> Please add your caregiver's email so crisis alerts reach them instantly.</span>
+          <div className="w-full p-3.5 rounded-xl bg-amber-950/40 border border-amber-800/60 flex items-center justify-between text-amber-200 text-xs">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>Caregiver setup required: Add caregiver details to enable direct crisis notifications.</span>
             </div>
             <button
               onClick={() => setShowConfigModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shrink-0 transition"
+              className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs shrink-0 transition"
             >
-              Configure Now
+              Configure
             </button>
           </div>
         )}
 
-        {/* Emergency Zero-Typing Voice Hub */}
+        {/* Emergency Voice Hub */}
         <div className="w-full flex flex-col items-center text-center space-y-6">
-          <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full bg-rose-950/80 border border-rose-800/60 text-rose-300 text-xs font-bold uppercase tracking-widest inline-flex items-center gap-1.5 shadow-lg shadow-rose-950/50">
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-              Zero-Typing Voice Engine
+          <div className="space-y-1.5">
+            <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+              Zero-Typing Crisis Triage
             </span>
-            <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white">
+            <h1 className="text-2xl md:text-4xl font-bold tracking-tight text-white">
               Instant Recovery Grounding
             </h1>
-            <p className="text-slate-400 text-sm md:text-base max-w-lg mx-auto">
-              Tap the giant crisis button or speak your distress phrase to receive an immediate calming grounding audio and notify your caregiver.
+            <p className="text-slate-400 text-sm max-w-md mx-auto">
+              Tap the crisis button or speak your distress statement to receive grounding guidance and alert your caregiver.
             </p>
           </div>
 
-          {/* Giant Crisis Mic Button */}
-          <div className="relative my-4">
-            {/* Pulsing Ripple Rings */}
-            <div className={`absolute inset-0 rounded-full bg-rose-600/30 filter blur-xl transition-all duration-500 ${
-              isListening || loading ? 'animate-ping opacity-75' : 'animate-pulse-slow'
-            }`}></div>
-
+          {/* Crisis Button */}
+          <div className="relative my-2">
             <button
               onClick={() => triggerCrisis()}
               disabled={loading}
-              className={`relative w-44 h-44 md:w-52 md:h-52 rounded-full bg-gradient-to-tr from-rose-700 via-rose-600 to-rose-500 hover:from-rose-600 hover:to-rose-400 border-4 border-rose-400/40 shadow-2xl flex flex-col items-center justify-center gap-2 text-white transition-all transform hover:scale-105 active:scale-95 group cursor-pointer ${
-                loading ? 'opacity-80 animate-pulse' : ''
+              className={`w-40 h-40 md:w-48 md:h-48 rounded-full bg-rose-700 hover:bg-rose-600 border-4 border-rose-500/30 shadow-lg flex flex-col items-center justify-center gap-2 text-white transition-all transform active:scale-95 cursor-pointer ${
+                loading ? 'opacity-75 animate-pulse' : ''
               }`}
             >
-              <div className="p-3.5 rounded-full bg-white/20 backdrop-blur-md group-hover:scale-110 transition duration-300">
-                <Mic className="w-10 h-10 text-white" />
+              <div className="p-3 rounded-full bg-white/10">
+                <Mic className="w-8 h-8 text-white" />
               </div>
-              <span className="font-extrabold text-lg md:text-xl tracking-wide uppercase">
-                {loading ? 'Grounding...' : 'ONE-TAP CRISIS'}
+              <span className="font-bold text-base md:text-lg uppercase tracking-wider">
+                {loading ? 'Processing...' : 'CRISIS ALERT'}
               </span>
-              <span className="text-[11px] font-medium text-rose-100/80">
-                Tap for Instant Triage
+              <span className="text-[10px] text-rose-200 uppercase tracking-widest">
+                Tap for Triage
               </span>
             </button>
           </div>
 
-          {/* Live Mic Speech-to-Text Bar */}
-          <div className="w-full max-w-xl bg-slate-900/90 border border-slate-800/80 rounded-2xl p-3 md:p-4 flex items-center gap-3 shadow-xl">
+          {/* Speech-to-Text Input Bar */}
+          <div className="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 shadow-sm">
             <button
               type="button"
               onClick={toggleSpeechRecognition}
-              className={`p-3 rounded-xl transition-all flex items-center justify-center ${
+              className={`p-2.5 rounded-lg transition ${
                 isListening
-                  ? 'bg-rose-600 text-white animate-pulse'
+                  ? 'bg-rose-600 text-white'
                   : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
               }`}
-              title={isListening ? 'Listening... Tap to stop' : 'Tap to use voice input'}
+              title={isListening ? 'Listening...' : 'Tap for voice input'}
             >
-              {isListening ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+              {isListening ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
             </button>
 
             <input
@@ -285,122 +275,113 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
               placeholder={isListening ? "Listening to your voice..." : "Or type what you are experiencing..."}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="flex-1 bg-transparent border-none text-slate-100 placeholder-slate-500 text-sm focus:outline-none"
+              className="flex-1 bg-transparent text-slate-100 placeholder-slate-500 text-xs focus:outline-none"
               onKeyDown={(e) => e.key === 'Enter' && triggerCrisis()}
             />
 
             <button
               onClick={() => triggerCrisis()}
               disabled={loading || (!inputText && !isListening)}
-              className="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white transition flex items-center justify-center"
-              title="Send Crisis Statement"
+              className="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 transition"
+              title="Submit Statement"
             >
               <Send className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Preset Quick Panic Triggers */}
+          {/* Quick Triggers (No emojis) */}
           <div className="w-full max-w-xl">
-            <div className="text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider text-left">
-              ⚡ Rapid One-Tap Panic Triggers:
+            <div className="text-[11px] font-semibold text-slate-400 mb-2 uppercase tracking-wider text-left flex items-center gap-1">
+              <Zap className="w-3 h-3 text-slate-400" />
+              <span>Rapid Distress Triggers:</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 onClick={() => triggerCrisis("I feel an overwhelming urge to relapse right now, I am extremely panicked.")}
-                className="p-2.5 text-left rounded-xl bg-slate-900/70 hover:bg-indigo-950/70 border border-slate-800/80 hover:border-indigo-700/60 text-slate-300 hover:text-indigo-200 text-xs font-medium transition"
+                className="p-2.5 text-left rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition flex items-center gap-2"
               >
-                🚨 Overwhelming Urge / Relapse Risk
+                <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                <span>Overwhelming Urge</span>
               </button>
 
               <button
                 onClick={() => triggerCrisis("I am experiencing severe physical anxiety, tremors, and racing panic.")}
-                className="p-2.5 text-left rounded-xl bg-slate-900/70 hover:bg-indigo-950/70 border border-slate-800/80 hover:border-indigo-700/60 text-slate-300 hover:text-indigo-200 text-xs font-medium transition"
+                className="p-2.5 text-left rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition flex items-center gap-2"
               >
-                🫀 Severe Tremors & Panic Attack
+                <HeartPulse className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Panic & Tremors</span>
               </button>
 
               <button
                 onClick={() => triggerCrisis("I am feeling deeply isolated, vulnerable, and need emotional support.")}
-                className="p-2.5 text-left rounded-xl bg-slate-900/70 hover:bg-indigo-950/70 border border-slate-800/80 hover:border-indigo-700/60 text-slate-300 hover:text-indigo-200 text-xs font-medium transition"
+                className="p-2.5 text-left rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-medium transition flex items-center gap-2"
               >
-                🌧️ Isolation & Emotional Crisis
+                <UserX className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                <span>Isolation Distress</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Gemini Grounding Output & Audio Player */}
+        {/* Gemini Grounding Output */}
         {triageResult && (
-          <div className="w-full max-w-2xl bg-gradient-to-b from-indigo-950/80 to-slate-900/90 border border-indigo-700/60 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6 relative overflow-hidden animate-fade-in">
-            {/* Top Risk & Dispatch Badge */}
-            <div className="flex items-center justify-between border-b border-indigo-800/50 pb-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-indigo-400" />
-                <h3 className="font-bold text-slate-100 text-base md:text-lg">Grounding Script</h3>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${
-                  triageResult.risk_level === 'HIGH_CRISIS' ? 'bg-rose-900/80 border border-rose-700 text-rose-200' :
-                  triageResult.risk_level === 'MODERATE' ? 'bg-amber-900/80 border border-amber-700 text-amber-200' :
-                  'bg-teal-900/80 border border-teal-700 text-teal-200'
-                }`}>
-                  {triageResult.risk_level}
-                </span>
-              </div>
+          <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="font-bold text-slate-100 text-sm uppercase tracking-wider">Grounding Script</h3>
+              <span className={`px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${
+                triageResult.risk_level === 'HIGH_CRISIS' ? 'bg-rose-950 text-rose-300 border border-rose-800' :
+                triageResult.risk_level === 'MODERATE' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
+                'bg-slate-800 text-slate-300 border border-slate-700'
+              }`}>
+                {triageResult.risk_level}
+              </span>
             </div>
 
-            {/* Grounding Script Text */}
-            <div className="p-4 rounded-2xl bg-indigo-950/60 border border-indigo-800/40 text-slate-100 text-base md:text-lg leading-relaxed font-medium">
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm leading-relaxed font-medium">
               "{triageResult.user_grounding_script}"
             </div>
 
-            {/* Audio Grounding TTS & Breathing Guide */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pt-2">
-              {/* Speech Controls */}
-              <div className="flex items-center gap-3 bg-slate-950/60 border border-indigo-900/60 p-4 rounded-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center pt-1">
+              {/* TTS Controls */}
+              <div className="flex items-center gap-3 bg-slate-950 border border-slate-800 p-3 rounded-xl">
                 <button
                   onClick={toggleAudio}
-                  className="w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 transition shrink-0"
+                  className="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition shrink-0"
                 >
-                  {isPlayingAudio ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
+                  {isPlayingAudio ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                 </button>
                 <div>
-                  <div className="text-xs font-bold text-indigo-300 uppercase tracking-wider">
-                    {isPlayingAudio ? 'Speaking Grounding Script...' : 'Listen Grounding Audio'}
+                  <div className="text-xs font-semibold text-slate-200 uppercase tracking-wider">
+                    {isPlayingAudio ? 'Speaking Script...' : 'Audio Grounding'}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    {isPlayingAudio ? 'Relax and breathe gently' : 'Tap play to speak aloud'}
+                  <div className="text-[11px] text-slate-400">
+                    {isPlayingAudio ? 'Focus on breathing' : 'Tap play to listen'}
                   </div>
                 </div>
               </div>
 
-              {/* Visual Breathing Indicator */}
-              <div className="flex items-center justify-center gap-3 bg-slate-950/60 border border-indigo-900/60 p-4 rounded-2xl">
-                <div className="relative w-8 h-8 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full bg-teal-500/40 animate-breathe"></div>
-                  <div className="w-4 h-4 rounded-full bg-teal-400"></div>
-                </div>
+              {/* Breathing Helper */}
+              <div className="flex items-center gap-3 bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                <div className="w-3 h-3 rounded-full bg-teal-400 shrink-0"></div>
                 <div className="text-left">
-                  <div className="text-xs font-bold text-teal-300 uppercase tracking-wider">
+                  <div className="text-xs font-semibold text-teal-300 uppercase tracking-wider">
                     Paced Breathing
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
+                  <div className="text-[11px] text-slate-400">
                     Inhale (4s) • Hold (4s) • Exhale (4s)
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Caregiver Alert Dispatch Confirmation */}
+            {/* Alert Confirmation */}
             {alertSuccess && (
-              <div className="p-3.5 rounded-2xl bg-teal-950/50 border border-teal-800/60 flex items-center justify-between text-teal-200 text-xs">
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-slate-300 text-xs">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                  <span>
-                    Crisis alert dispatched to <strong>{user.caregiver_name || user.caregiver_email || "Caregiver"}</strong>'s feed.
-                  </span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Alert recorded and dispatched to caregiver notification feed.</span>
                 </div>
-                <span className="text-[10px] uppercase font-bold text-teal-400 tracking-wider">Dispatched</span>
+                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Dispatched</span>
               </div>
             )}
           </div>
@@ -409,53 +390,53 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
 
       {/* Caregiver Configuration Modal */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 rounded-2xl bg-teal-950 border border-teal-800 text-teal-400">
-                <Heart className="w-6 h-6" />
+              <div className="p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-teal-400">
+                <Heart className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xl font-extrabold text-white">Setup Caregiver</h3>
-                <p className="text-slate-400 text-xs">Specify who receives your real-time crisis alerts</p>
+                <h3 className="text-lg font-bold text-white">Configure Caregiver</h3>
+                <p className="text-slate-400 text-xs">Specify caregiver contact for direct notifications</p>
               </div>
             </div>
 
-            <form onSubmit={handleSaveCaregiver} className="space-y-4 mt-6">
+            <form onSubmit={handleSaveCaregiver} className="space-y-4 mt-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
                   Caregiver's Full Name
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Sarah Rivera"
+                  placeholder="Caregiver name"
                   value={caregiverName}
                   onChange={(e) => setCaregiverName(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-teal-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-600 text-xs focus:outline-none focus:border-slate-700"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
                   Caregiver's Email Address
                 </label>
                 <input
                   type="email"
                   required
-                  placeholder="caregiver@anchor.org"
+                  placeholder="caregiver@domain.com"
                   value={caregiverEmail}
                   onChange={(e) => setCaregiverEmail(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-teal-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-600 text-xs focus:outline-none focus:border-slate-700"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
                 {user.caregiver_email && (
                   <button
                     type="button"
                     onClick={() => setShowConfigModal(false)}
-                    className="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-medium transition"
+                    className="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-medium transition"
                   >
                     Cancel
                   </button>
@@ -463,9 +444,9 @@ export default function UserPortal({ user, onUpdateUser, onLogout, onSwitchRole 
                 <button
                   type="submit"
                   disabled={configSaving}
-                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 font-bold text-white text-xs shadow-lg shadow-teal-600/30 transition flex items-center gap-2"
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-white text-xs transition"
                 >
-                  {configSaving ? 'Saving...' : 'Save Caregiver Config'}
+                  {configSaving ? 'Saving...' : 'Save Configuration'}
                 </button>
               </div>
             </form>

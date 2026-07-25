@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { HeartHandshake, ShieldAlert, Sparkles, User, Heart, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { HeartHandshake, ShieldAlert, User, Heart, ArrowRight } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 export default function AuthScreen({ onLoginSuccess }) {
   const [activeRole, setActiveRole] = useState('USER'); // 'USER' or 'CAREGIVER'
@@ -17,7 +18,9 @@ export default function AuthScreen({ onLoginSuccess }) {
     setErrorMsg('');
     setLoading(true);
 
-    const endpoint = isSignup ? '/api/v1/auth/signup' : '/api/v1/auth/login';
+    const endpoint = isSignup 
+      ? `${API_BASE_URL}/api/v1/auth/signup` 
+      : `${API_BASE_URL}/api/v1/auth/login`;
     const payload = isSignup 
       ? { name, email, password, role: activeRole }
       : { email, password };
@@ -42,101 +45,74 @@ export default function AuthScreen({ onLoginSuccess }) {
     }
   };
 
-  const handleQuickDemo = (role) => {
-    if (role === 'USER') {
-      onLoginSuccess({
-        email: 'user@anchor.org',
-        name: 'Alex Rivera',
-        role: 'USER',
-        caregiver_email: 'caregiver@anchor.org',
-        caregiver_name: 'Sarah Rivera'
-      });
-    } else {
-      onLoginSuccess({
-        email: 'caregiver@anchor.org',
-        name: 'Sarah Rivera',
-        role: 'CAREGIVER'
-      });
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
-      {/* Dynamic Background Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-900/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-teal-900/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-12 relative selection:bg-slate-700">
+      {/* Subtle Background Structural Elements */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 pointer-events-none"></div>
 
-      {/* Header / Brand */}
-      <div className="text-center max-w-2xl mx-auto mb-8 z-10">
-        <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-800 text-teal-400 text-sm font-medium mb-4 shadow-lg">
-          <Sparkles className="w-4 h-4 text-teal-400 animate-pulse" />
-          <span>Anchor Dual-Portal Recovery Engine</span>
-        </div>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-100 via-indigo-200 to-teal-300">
-          Zero-Typing Triage & Caregiver Co-Pilot
+      {/* Main Header / Brand */}
+      <div className="text-center max-w-xl mx-auto mb-8 z-10">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
+          Crisis Response & Caregiver Engine
         </h1>
-        <p className="mt-3 text-slate-400 text-base md:text-lg">
-          Instant crisis grounding for individuals in recovery paired with real-time situational guidance for caregivers.
+        <p className="mt-2 text-slate-400 text-sm md:text-base">
+          Zero-typing crisis triage for individuals paired with real-time caregiver guidance.
         </p>
       </div>
 
       {/* Main Auth Card */}
-      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-6 md:p-8 shadow-2xl z-10">
+      <div className="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl z-10">
         {/* Role Switcher Tabs */}
-        <div className="grid grid-cols-2 p-1.5 bg-slate-950/80 rounded-2xl border border-slate-800/60 mb-6">
+        <div className="grid grid-cols-2 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-6">
           <button
             type="button"
             onClick={() => setActiveRole('USER')}
-            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
+            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${
               activeRole === 'USER'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                ? 'bg-slate-800 text-white shadow-sm border border-slate-700'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <ShieldAlert className="w-4 h-4" />
-            <span>In Recovery</span>
+            <ShieldAlert className="w-4 h-4 text-indigo-400" />
+            <span>Recovery User</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveRole('CAREGIVER')}
-            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
+            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${
               activeRole === 'CAREGIVER'
-                ? 'bg-teal-600 text-white shadow-md shadow-teal-600/30'
+                ? 'bg-slate-800 text-white shadow-sm border border-slate-700'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <HeartHandshake className="w-4 h-4" />
+            <HeartHandshake className="w-4 h-4 text-teal-400" />
             <span>Caregiver</span>
           </button>
         </div>
 
-        {/* Role Description Banner */}
-        <div className={`p-3.5 rounded-2xl border text-xs leading-relaxed mb-6 transition-all duration-300 ${
-          activeRole === 'USER'
-            ? 'bg-indigo-950/40 border-indigo-800/40 text-indigo-200'
-            : 'bg-teal-950/40 border-teal-800/40 text-teal-200'
-        }`}>
+        {/* Role Description */}
+        <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-slate-400 leading-relaxed mb-6">
           {activeRole === 'USER' ? (
-            <div className="flex items-start gap-2.5">
-              <User className="w-4 h-4 shrink-0 text-indigo-400 mt-0.5" />
+            <div className="flex items-start gap-2">
+              <User className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
               <span>
-                <strong>User Recovery Portal:</strong> Access 1-tap voice crisis grounding audio and automatic caregiver alerts.
+                <strong>User Recovery Portal:</strong> Access 1-tap voice crisis grounding audio and notify linked caregiver.
               </span>
             </div>
           ) : (
-            <div className="flex items-start gap-2.5">
-              <Heart className="w-4 h-4 shrink-0 text-teal-400 mt-0.5" />
+            <div className="flex items-start gap-2">
+              <Heart className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
               <span>
-                <strong>Caregiver Dashboard:</strong> Receive live crisis feeds and Gemini AI Co-Pilot scripts for high-stress situations.
+                <strong>Caregiver Dashboard:</strong> Monitor real-time user crisis alerts and generate de-escalation scripts.
               </span>
             </div>
           )}
         </div>
 
-        {/* Form Error */}
+        {/* Error Notification */}
         {errorMsg && (
-          <div className="mb-4 p-3 rounded-xl bg-rose-950/60 border border-rose-800/60 text-rose-300 text-xs font-medium">
+          <div className="mb-4 p-3 rounded-lg bg-rose-950/60 border border-rose-900 text-rose-300 text-xs font-medium">
             {errorMsg}
           </div>
         )}
@@ -151,10 +127,10 @@ export default function AuthScreen({ onLoginSuccess }) {
               <input
                 type="text"
                 required
-                placeholder="e.g. Alex Rivera"
+                placeholder="Full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-600 text-sm focus:outline-none focus:border-slate-600 transition"
               />
             </div>
           )}
@@ -166,10 +142,10 @@ export default function AuthScreen({ onLoginSuccess }) {
             <input
               type="email"
               required
-              placeholder={activeRole === 'USER' ? "user@anchor.org" : "caregiver@anchor.org"}
+              placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-600 text-sm focus:outline-none focus:border-slate-600 transition"
             />
           </div>
 
@@ -180,24 +156,20 @@ export default function AuthScreen({ onLoginSuccess }) {
             <input
               type="password"
               required
-              placeholder="••••••••"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-600 text-sm focus:outline-none focus:border-slate-600 transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-3.5 px-4 rounded-xl font-bold text-white shadow-lg transition-all flex items-center justify-center gap-2 ${
-              activeRole === 'USER'
-                ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 shadow-indigo-600/30'
-                : 'bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 shadow-teal-600/30'
-            }`}
+            className="w-full py-3 px-4 rounded-lg font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center justify-center gap-2 text-sm"
           >
             {loading ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
             ) : (
               <>
                 <span>{isSignup ? `Create ${activeRole === 'USER' ? 'Recovery' : 'Caregiver'} Account` : 'Sign In'}</span>
@@ -208,39 +180,14 @@ export default function AuthScreen({ onLoginSuccess }) {
         </form>
 
         {/* Toggle Signup/Login */}
-        <div className="mt-4 text-center">
+        <div className="mt-5 text-center">
           <button
             type="button"
             onClick={() => { setIsSignup(!isSignup); setErrorMsg(''); }}
-            className="text-xs text-slate-400 hover:text-slate-200 transition underline underline-offset-4"
+            className="text-xs text-slate-400 hover:text-slate-200 transition"
           >
             {isSignup ? 'Already have an account? Sign In' : 'Need an account? Sign Up'}
           </button>
-        </div>
-
-        {/* Quick Demo Switchers */}
-        <div className="mt-6 pt-5 border-t border-slate-800/80">
-          <div className="text-center text-xs font-semibold text-slate-400 mb-3 uppercase tracking-wider">
-            ⚡ Quick Demo Access (1-Tap Test)
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('USER')}
-              className="py-2.5 px-3 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-800/50 text-indigo-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-            >
-              <ShieldAlert className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Demo User</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('CAREGIVER')}
-              className="py-2.5 px-3 rounded-xl bg-teal-950/60 hover:bg-teal-900/60 border border-teal-800/50 text-teal-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-            >
-              <HeartHandshake className="w-3.5 h-3.5 text-teal-400" />
-              <span>Demo Caregiver</span>
-            </button>
-          </div>
         </div>
       </div>
     </div>
