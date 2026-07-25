@@ -2,19 +2,9 @@ import React, { useState } from 'react';
 import AuthScreen from './components/AuthScreen';
 import UserPortal from './components/UserPortal';
 import CaregiverPortal from './components/CaregiverPortal';
-import { apiFetch } from './api';
+import { apiFetch, loadStoredUser } from './api';
 
 const USER_STORAGE_KEY = 'bridgeway-user';
-
-function loadStoredUser() {
-  try {
-    const raw = localStorage.getItem(USER_STORAGE_KEY);
-    const user = raw ? JSON.parse(raw) : null;
-    return user?.token ? user : null;
-  } catch {
-    return null;
-  }
-}
 
 function saveStoredUser(user) {
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));

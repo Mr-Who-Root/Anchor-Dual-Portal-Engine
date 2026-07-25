@@ -40,7 +40,7 @@ class CaregiverConfigSerializer(serializers.Serializer):
 
 
 class TriageRequestSerializer(serializers.Serializer):
-    input_text = serializers.CharField()
+    input_text = serializers.CharField(max_length=5000)
 
 
 class TriageResponseSerializer(serializers.Serializer):

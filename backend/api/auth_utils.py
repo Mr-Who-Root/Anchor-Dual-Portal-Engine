@@ -38,3 +38,8 @@ def require_user_profile(user):
 
         profile = UserProfile.objects.create(user=user, role="USER")
     return user, profile
+
+
+def user_has_role(user, role):
+    profile = getattr(user, "profile", None)
+    return bool(profile and profile.role == role.upper())

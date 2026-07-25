@@ -15,7 +15,11 @@ from .serializers import (
 )
 from .gemini_client import triage_with_gemini, copilot_with_gemini
 from .email_service import send_email_alert
-from .auth_utils import issue_auth_token, resolve_user_from_request, require_user_profile
+from .auth_utils import issue_auth_token, resolve_user_from_request, require_user_profile, user_has_role
+
+
+def _forbidden(detail):
+    return Response({"detail": detail}, status=status.HTTP_403_FORBIDDEN)
 
 
 def _serialize_user(user, profile):
@@ -96,10 +100,13 @@ def configure_caregiver(request):
     if user is None:
         return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
+    user, profile = require_user_profile(user)
+    if not user_has_role(user, "USER"):
+        return _forbidden("USER role required")
+
     serializer = CaregiverConfigSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    user, profile = require_user_profile(user)
     profile.caregiver_email = serializer.validated_data["caregiver_email"].lower().strip()
     profile.caregiver_name = serializer.validated_data["caregiver_name"]
     profile.save()
@@ -124,14 +131,15 @@ def user_triage(request):
         request,
         request.query_params.get("user_email"),
     )
-    profile = None
-    user_name = "User"
-    caregiver_email = None
+    if user is None:
+        return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
-    if user:
-        profile = getattr(user, "profile", None)
-        user_name = user.first_name or user.email.split("@")[0].capitalize()
-        caregiver_email = profile.caregiver_email if profile else None
+    user, profile = require_user_profile(user)
+    if not user_has_role(user, "USER"):
+        return _forbidden("USER role required")
+
+    user_name = user.first_name or user.email.split("@")[0].capitalize()
+    caregiver_email = profile.caregiver_email if profile else None
 
     result = triage_with_gemini(user_name, input_text)
 
@@ -191,6 +199,9 @@ def user_alerts(request):
     if user is None:
         return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
+    if not user_has_role(user, "USER"):
+        return _forbidden("USER role required")
+
     alerts = CrisisAlert.objects.filter(user=user)[:25]
     serializer = UserAlertSerializer(alerts, many=True)
     return Response(serializer.data)
@@ -207,6 +218,9 @@ def caregiver_alerts(request):
     if user is None:
         return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
 
+    if not user_has_role(user, "CAREGIVER"):
+        return _forbidden("CAREGIVER role required")
+
     caregiver_email = user.email.lower().strip()
     linked_profiles = UserProfile.objects.filter(caregiver_email__iexact=caregiver_email)
     linked_user_ids = linked_profiles.values_list("user_id", flat=True)
@@ -220,6 +234,12 @@ def caregiver_alerts(request):
 @authentication_classes([TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def caregiver_copilot(request):
+    user = resolve_user_from_request(request, request.user.email if request.user.is_authenticated else None)
+    if user is None:
+        return Response({"detail": "Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
+    if not user_has_role(user, "CAREGIVER"):
+        return _forbidden("CAREGIVER role required")
+
     serializer = CoPilotRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     situation = serializer.validated_data["situation_description"]
@@ -263,6 +283,13 @@ def caregiver_copilot(request):
     if alert_id:
         try:
             alert_obj = CrisisAlert.objects.filter(id=alert_id).first()
+            if alert_obj:
+                linked = UserProfile.objects.filter(
+                    caregiver_email__iexact=user.email,
+                    user_id=alert_obj.user_id,
+                ).exists()
+                if not linked:
+                    return _forbidden("Alert not linked to this caregiver")
             if alert_obj and result.get("de_escalation_script"):
                 alert_obj.caregiver_script = result["de_escalation_script"]
                 alert_obj.save()

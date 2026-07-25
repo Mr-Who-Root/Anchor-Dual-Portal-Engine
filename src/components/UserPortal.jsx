@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import { Mic, MicOff, ShieldAlert, Heart, Settings, Send, CheckCircle2, AlertCircle, HeartPulse, UserX, UserCheck, Play, Pause, Zap, Volume2, LogOut } from 'lucide-react';
 import { apiFetch } from '../api';
 import { useModalA11y } from '../hooks/useModalA11y';
-import Strands from './Strands';
+
+const Strands = lazy(() => import('./Strands'));
 
 export default function UserPortal({ user, onUpdateUser, onLogout }) {
   const [showSettingsModal, setShowSettingsModal] = useState(
@@ -71,37 +72,47 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
 
   useEffect(() => {
     const loadVoices = () => {
-      const voices = synthRef.current?.getVoices() || [];
-      const englishVoices = voices.filter((v) => v.lang.startsWith('en'));
-      const voiceList = englishVoices.length ? englishVoices : voices;
+      const allVoices = synthRef.current?.getVoices() || [];
+      if (!allVoices.length) return;
+
+      // Score voices: higher = more human-sounding
+      const scoreVoice = (v) => {
+        let score = 0;
+        const n = v.name.toLowerCase();
+        // Neural / AI voices score highest
+        if (n.includes('neural') || n.includes('natural')) score += 100;
+        // macOS Siri voices are the most human on Mac
+        if (n.includes('siri')) score += 90;
+        // Named premium voices
+        if (['samantha','ava','zoe','serena','karen','victoria','allison','susan','nicky'].some(k => n.includes(k))) score += 80;
+        // Microsoft neural voices
+        if (n.includes('aria') || n.includes('jenny') || n.includes('guy') || n.includes('davis')) score += 75;
+        // Google voices
+        if (n.includes('google') && n.includes('us')) score += 70;
+        if (n.includes('google')) score += 50;
+        // Enhanced / Premium markers
+        if (n.includes('enhanced') || n.includes('premium')) score += 60;
+        // Local service = higher quality than network
+        if (v.localService) score += 20;
+        // Prefer English
+        if (v.lang.startsWith('en-US')) score += 30;
+        else if (v.lang.startsWith('en')) score += 15;
+        // Penalise obviously robotic names
+        if (n.includes('espeak') || n.includes('festival') || n.includes('mbrola')) score -= 50;
+        return score;
+      };
+
+      const sorted = [...allVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      // Prefer English voices for the dropdown list, but allow all
+      const englishVoices = sorted.filter(v => v.lang.startsWith('en'));
+      const voiceList = englishVoices.length ? englishVoices : sorted;
       setAvailableVoices(voiceList);
 
-      const premiumKeywords = [
-        'Natural',
-        'Neural',
-        'Enhanced',
-        'Premium',
-        'Google US English',
-        'Samantha',
-        'Ava',
-        'Zoe',
-        'Serena',
-        'Victoria',
-        'Karen',
-        'Microsoft Aria',
-        'Microsoft Jenny',
-      ];
-
-      let best = null;
-      for (const kw of premiumKeywords) {
-        best = voiceList.find((v) => v.name.includes(kw));
-        if (best) break;
-      }
-
-      const choice = best || voiceList.find((v) => v.localService) || voiceList[0];
-      if (choice) {
-        preferredVoiceRef.current = choice;
-        setSelectedVoiceURI(choice.voiceURI);
+      const best = sorted[0];
+      if (best) {
+        preferredVoiceRef.current = best;
+        setSelectedVoiceURI(best.voiceURI);
+        console.log('[BridgeWay Voice] Auto-selected:', best.name, '| score:', scoreVoice(best));
       }
     };
 
@@ -245,45 +256,70 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
     }
   };
 
-  // Speak script via SpeechSynthesis with natural human breathing pauses between sentences
+  // Speak script via SpeechSynthesis with deeply natural human phrasing
   const speakGroundingScript = (text) => {
     if (!synthRef.current) return;
     synthRef.current.cancel();
     if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
 
-    // Split text into individual natural sentences
-    const sentences = text
+    // Step 1: Normalise dashes and ellipses
+    const cleaned = text
       .replace(/—/g, ', ')
+      .replace(/\.\.\./g, ', ')
+      .replace(/;/g, ', ');
+
+    // Step 2: Split into sentences first
+    const sentences = cleaned
       .split(/(?<=[.!?])\s+/)
-      .map((s) => s.trim())
+      .map(s => s.trim())
       .filter(Boolean);
 
-    if (!sentences.length) return;
+    // Step 3: Split each sentence further at comma-phrase boundaries
+    // This gives the engine tiny breath-gaps within long sentences
+    const chunks = [];
+    for (const sentence of sentences) {
+      const parts = sentence
+        .split(/,\s*/)
+        .map(p => p.trim())
+        .filter(Boolean);
+      // Re-attach the comma so the engine pauses naturally after it
+      parts.forEach((part, i) => {
+        // Add comma back except on last part of the sentence which gets a period
+        const punct = i < parts.length - 1 ? ', ' : '. ';
+        chunks.push({ text: part + punct, isSentenceEnd: i === parts.length - 1 });
+      });
+    }
 
+    if (!chunks.length) return;
     setIsPlayingAudio(true);
 
-    let index = 0;
-    const speakNextSentence = () => {
-      if (index >= sentences.length) {
+    let idx = 0;
+
+    const speakChunk = () => {
+      if (idx >= chunks.length) {
         setIsPlayingAudio(false);
         return;
       }
 
-      const sentence = sentences[index];
-      const utterance = new SpeechSynthesisUtterance(sentence);
+      const { text: chunkText, isSentenceEnd } = chunks[idx];
+      const utterance = new SpeechSynthesisUtterance(chunkText);
 
       if (preferredVoiceRef.current) {
         utterance.voice = preferredVoiceRef.current;
       }
 
-      utterance.rate = 0.94; // Conversational human pace
-      utterance.pitch = 1.0;
+      // Prosody tuned for warm, calm, human-like delivery
+      utterance.rate = 0.85;   // Noticeably slower than default (1.0) — like a calm therapist
+      utterance.pitch = 0.95;  // Slightly lower = warmer, less anxious
       utterance.volume = 1.0;
 
       utterance.onend = () => {
-        index++;
-        // Human breathing pause (320ms) between sentences
-        speechTimeoutRef.current = setTimeout(speakNextSentence, 320);
+        idx++;
+        // Breathing gap: longer at sentence ends, shorter at comma phrases
+        // Randomise slightly so it doesn't sound metronomic
+        const base = isSentenceEnd ? 480 : 160;
+        const jitter = Math.floor(Math.random() * 120); // 0–120ms random
+        speechTimeoutRef.current = setTimeout(speakChunk, base + jitter);
       };
 
       utterance.onerror = () => {
@@ -293,7 +329,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
       synthRef.current.speak(utterance);
     };
 
-    speakNextSentence();
+    speakChunk();
   };
 
   const quickTriggers = [
@@ -614,20 +650,22 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
           <div className="w-full max-w-xl bg-white/80 border border-zinc-200 rounded-2xl p-7 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[170px] backdrop-blur-md" role="status" aria-live="polite">
             {/* Animated Strands Background */}
             <div className="absolute inset-0 pointer-events-none opacity-90">
-              <Strands
-                colors={["#F43F5E", "#10B981", "#6366F1"]}
-                count={5}
-                speed={0.7}
-                amplitude={1.3}
-                waviness={1.4}
-                thickness={0.8}
-                glow={3.0}
-                taper={2.8}
-                spread={1.1}
-                intensity={0.85}
-                saturation={1.5}
-                scale={1.5}
-              />
+              <Suspense fallback={null}>
+                <Strands
+                  colors={["#F43F5E", "#10B981", "#6366F1"]}
+                  count={5}
+                  speed={0.7}
+                  amplitude={1.3}
+                  waviness={1.4}
+                  thickness={0.8}
+                  glow={3.0}
+                  taper={2.8}
+                  spread={1.1}
+                  intensity={0.85}
+                  saturation={1.5}
+                  scale={1.5}
+                />
+              </Suspense>
             </div>
 
             <div className="relative z-10 space-y-1.5">

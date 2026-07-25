@@ -2,6 +2,16 @@ import { API_BASE_URL } from './config';
 
 const USER_STORAGE_KEY = 'bridgeway-user';
 
+export function loadStoredUser() {
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    const user = raw ? JSON.parse(raw) : null;
+    return user?.token ? user : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getStoredUser() {
   try {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
