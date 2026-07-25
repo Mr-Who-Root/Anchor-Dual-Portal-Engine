@@ -200,22 +200,22 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
   const highRiskCount = alerts.filter((a) => a.risk_level === 'HIGH_CRISIS').length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 selection:bg-zinc-200 dark:bg-zinc-950 dark:text-zinc-100 dark:selection:bg-zinc-800">
+    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 selection:bg-zinc-200">
       
       {/* Top Header */}
-      <header className="border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/80 sticky top-0 z-30 px-4 md:px-8 py-3 flex items-center justify-between">
+      <header className="border-b border-zinc-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-30 px-4 md:px-8 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <img
             src="/bridgeway-logo.png"
             alt="BridgeWay Logo"
-            className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-zinc-800 object-cover"
+            className="w-8 h-8 rounded-lg border border-zinc-200 object-cover"
           />
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm">
+              <h2 className="font-semibold text-zinc-900 text-sm">
                 BridgeWay Caregiver Portal
               </h2>
-              <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-700 border border-teal-500/20 dark:bg-teal-500/20 dark:text-teal-300 dark:border-teal-500/30 text-[10px] font-medium uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-700 border border-teal-500/20 text-[10px] font-medium uppercase tracking-wider">
                 Caregiver Co-Pilot
               </span>
             </div>
@@ -229,7 +229,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchAlerts}
-            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center gap-1.5 transition"
+            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 text-xs font-medium flex items-center gap-1.5 transition"
             title="Refresh Alert Feed"
           >
             <RefreshCw className="w-3.5 h-3.5 text-zinc-400" />
@@ -238,16 +238,16 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
 
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 text-zinc-700 text-xs dark:text-zinc-300 font-medium transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 text-xs font-medium transition"
             title="Caregiver Settings"
           >
-            <Settings className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+            <Settings className="w-3.5 h-3.5 text-zinc-500" />
             <span className="hidden sm:inline">Settings</span>
           </button>
 
           <button
             onClick={onLogout}
-            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-xs font-medium border border-zinc-200 dark:bg-zinc-950 dark:hover:bg-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-300 dark:border-zinc-800/80 transition"
+            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-xs font-medium border border-zinc-200 transition"
           >
             Logout
           </button>
@@ -255,53 +255,53 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
       </header>
 
       {/* Hero Stats & Status Overview */}
-      <div className="bg-white/50 dark:bg-zinc-900/50 border-b border-zinc-200/80 dark:border-zinc-800/80 px-4 md:px-8 py-4">
+      <div className="bg-white/50 border-b border-zinc-200/80 px-4 md:px-8 py-4">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-3">
           
-          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 dark:bg-zinc-900 dark:border-zinc-800/80 shadow-sm flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600">
               <Activity className="w-4 h-4" />
             </div>
             <div>
               <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Status</div>
-              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>Engine Active</span>
               </div>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 dark:bg-zinc-900 dark:border-zinc-800/80 shadow-sm flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-zinc-100 text-zinc-600">
               <AlertCircle className="w-4 h-4" />
             </div>
             <div>
               <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Total Crisis Alerts</div>
-              <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+              <div className="text-sm font-bold text-zinc-900">
                 {alerts.length}
               </div>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 dark:bg-zinc-900 dark:border-zinc-800/80 shadow-sm flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400">
+          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600">
               <ShieldAlert className="w-4 h-4" />
             </div>
             <div>
               <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">High Risk Count</div>
-              <div className="text-sm font-bold text-rose-600 dark:text-rose-400">
+              <div className="text-sm font-bold text-rose-600">
                 {highRiskCount}
               </div>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 dark:bg-zinc-900 dark:border-zinc-800/80 shadow-sm flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400">
+          <div className="p-3 rounded-xl bg-white border border-zinc-200/80 shadow-sm flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-teal-500/10 text-teal-600">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <div className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">AI Co-Pilot</div>
-              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <div className="text-xs font-semibold text-zinc-900">
                 De-Escalation Ready
               </div>
             </div>
@@ -317,11 +317,11 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
         <section className="lg:col-span-6 space-y-5 flex flex-col">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-600 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">
+              <div className="p-1.5 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-600">
                 <AlertCircle className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
+                <h2 className="text-base font-semibold text-zinc-900 tracking-tight">
                   Active Crisis Feed
                 </h2>
                 <p className="text-zinc-500 text-xs">Real-time alerts & de-escalation actions</p>
@@ -329,13 +329,13 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
             </div>
 
             {/* Risk Level Filter Pills */}
-            <div className="flex items-center gap-1 bg-zinc-200/60 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80">
+            <div className="flex items-center gap-1 bg-zinc-200/60 p-1 rounded-xl border border-zinc-200/80">
               <button
                 onClick={() => setFilterRisk('ALL')}
                 className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition ${
                   filterRisk === 'ALL'
-                    ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-100'
-                    : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300'
+                    ? 'bg-white text-zinc-900 shadow-sm'
+                    : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
                 All
@@ -356,9 +356,9 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
           {/* Alert Cards List */}
           <div className="space-y-4 flex-1 overflow-y-auto max-h-[720px] pr-1">
             {filteredAlerts.length === 0 ? (
-              <div className="p-10 text-center bg-white/80 border border-zinc-200/80 dark:bg-zinc-900/60 dark:border-zinc-800/80 rounded-2xl text-zinc-500 space-y-2.5">
-                <Shield className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto" />
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+              <div className="p-10 text-center bg-white/80 border border-zinc-200/80 rounded-2xl text-zinc-500 space-y-2.5">
+                <Shield className="w-8 h-8 text-zinc-400 mx-auto" />
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
                   No active alerts found
                 </p>
                 <p className="text-xs text-zinc-500 max-w-xs mx-auto">
@@ -373,16 +373,16 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                 return (
                   <div
                     key={alertItem.id}
-                    className="p-5 rounded-2xl bg-white border border-zinc-200/90 dark:bg-zinc-900 dark:border-zinc-800/90 space-y-4 shadow-sm hover:shadow-md transition"
+                    className="p-5 rounded-2xl bg-white border border-zinc-200/90 space-y-4 shadow-sm hover:shadow-md transition"
                   >
                     {/* Card Header */}
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-zinc-100 border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700/60 flex items-center justify-center text-zinc-700 dark:text-zinc-300 font-medium text-xs">
+                        <div className="w-8 h-8 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 font-medium text-xs">
                           <User className="w-4 h-4 text-zinc-500" />
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                          <div className="text-xs font-semibold text-zinc-900">
                             {alertItem.user_name}
                           </div>
                           <div className="text-[10px] text-zinc-500 flex items-center gap-1 mt-0.5">
@@ -406,17 +406,17 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                     </div>
 
                     {/* User Trigger Statement */}
-                    <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-zinc-800 dark:bg-zinc-950 dark:border-zinc-800/80 dark:text-zinc-200 text-xs leading-relaxed italic">
+                    <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-zinc-800 text-xs leading-relaxed italic">
                       "{alertItem.input_text}"
                     </div>
 
                     {/* Standard Caregiver Recommended Action */}
-                    <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-1 dark:bg-zinc-950 dark:border-zinc-800/80">
+                    <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-1">
                       <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                         <Zap className="w-3 h-3 text-amber-500" />
                         <span>Recommended Action</span>
                       </div>
-                      <p className="text-xs text-zinc-800 dark:text-zinc-200 font-normal leading-relaxed">
+                      <p className="text-xs text-zinc-800 font-normal leading-relaxed">
                         {alertItem.recommended_caregiver_action}
                       </p>
                     </div>
@@ -425,7 +425,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
                         onClick={() => copyToClipboard(alertItem.recommended_caregiver_action, alertItem.id)}
-                        className="py-1.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 text-xs font-medium flex items-center justify-center gap-1.5 transition border border-zinc-200 dark:border-zinc-700/60"
+                        className="py-1.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-medium flex items-center justify-center gap-1.5 transition border border-zinc-200"
                       >
                         {copiedId === alertItem.id ? (
                           <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -441,9 +441,9 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                           handleCopilotSubmit(e, alertItem.input_text, alertItem.id);
                         }}
                         disabled={isGeneratingThis}
-                        className="flex-1 py-1.5 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-teal-600 dark:hover:bg-teal-500 text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm border border-zinc-800 dark:border-teal-500/50 disabled:opacity-50"
+                        className="flex-1 py-1.5 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm border border-zinc-800 disabled:opacity-50"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-teal-400 dark:text-teal-200" />
+                        <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                         <span>
                           {isGeneratingThis
                             ? 'Generating Response...'
@@ -456,7 +456,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
 
                     {/* INLINE WebGL Strands Generation Loading Card */}
                     {isGeneratingThis && (
-                      <div className="w-full bg-white/80 dark:bg-zinc-950/80 border border-teal-500/30 rounded-xl p-5 shadow-inner relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[140px] backdrop-blur-md">
+                      <div className="w-full bg-white/80 border border-teal-500/30 rounded-xl p-5 shadow-inner relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[140px] backdrop-blur-md">
                         <div className="absolute inset-0 pointer-events-none opacity-90">
                           <Strands
                             colors={['#06B6D4', '#10B981', '#7C3AED']}
@@ -474,10 +474,10 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                           />
                         </div>
                         <div className="relative z-10 space-y-1">
-                          <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
+                          <p className="text-xs font-semibold text-zinc-900 uppercase tracking-wider">
                             Synthesizing Crisis De-Escalation Script...
                           </p>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <p className="text-[11px] text-zinc-500">
                             Customizing vocal tone & boundary rules for user crisis.
                           </p>
                         </div>
@@ -486,15 +486,15 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
 
                     {/* INLINE Generated Response Output */}
                     {inlineResponse && !isGeneratingThis && (
-                      <div className="p-4 rounded-xl bg-teal-500/5 border border-teal-500/30 dark:bg-teal-950/20 space-y-3 mt-3">
+                      <div className="p-4 rounded-xl bg-teal-500/5 border border-teal-500/30 space-y-3 mt-3">
                         <div className="flex items-center justify-between border-b border-teal-500/20 pb-2">
-                          <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-300 font-semibold text-xs uppercase tracking-wider">
+                          <div className="flex items-center gap-1.5 text-teal-700 font-semibold text-xs uppercase tracking-wider">
                             <MessageSquare className="w-3.5 h-3.5 text-teal-500" />
                             <span>Generated De-Escalation Script</span>
                           </div>
                           <button
                             onClick={() => copyToClipboard(inlineResponse.de_escalation_script, `alert_res_${alertItem.id}`)}
-                            className="px-2 py-0.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 text-teal-800 dark:text-teal-200 text-xs font-medium flex items-center gap-1 transition"
+                            className="px-2 py-0.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 text-teal-800 text-xs font-medium flex items-center gap-1 transition"
                           >
                             {copiedId === `alert_res_${alertItem.id}` ? (
                               <Check className="w-3 h-3 text-emerald-500" />
@@ -505,19 +505,19 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                           </button>
                         </div>
 
-                        <div className="p-3 rounded-lg bg-white/90 dark:bg-zinc-950 border border-teal-500/20 text-zinc-900 dark:text-zinc-100 text-xs leading-relaxed font-medium italic">
+                        <div className="p-3 rounded-lg bg-white/90 border border-teal-500/20 text-zinc-900 text-xs leading-relaxed font-medium italic">
                           "{inlineResponse.de_escalation_script}"
                         </div>
 
                         {/* Psychological Boundaries */}
                         <div className="space-y-1.5 pt-1">
-                          <div className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider flex items-center gap-1">
+                          <div className="text-[10px] font-semibold text-rose-600 uppercase tracking-wider flex items-center gap-1">
                             <AlertOctagon className="w-3 h-3" />
                             <span>Actions to Avoid</span>
                           </div>
                           <ul className="space-y-1">
                             {inlineResponse.psychological_boundaries.map((b, idx) => (
-                              <li key={idx} className="flex items-start gap-1.5 text-[11px] text-zinc-700 dark:text-zinc-300">
+                              <li key={idx} className="flex items-start gap-1.5 text-[11px] text-zinc-700">
                                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1 shrink-0" />
                                 <span>{b}</span>
                               </li>
@@ -526,8 +526,8 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                         </div>
 
                         {/* Vocal Tone */}
-                        <div className="text-[11px] text-zinc-600 dark:text-zinc-400 pt-1 border-t border-teal-500/20">
-                          <span className="font-semibold text-zinc-900 dark:text-zinc-200">Recommended Tone: </span>
+                        <div className="text-[11px] text-zinc-600 pt-1 border-t border-teal-500/20">
+                          <span className="font-semibold text-zinc-900">Recommended Tone: </span>
                           <span>{inlineResponse.recommended_tone}</span>
                         </div>
                       </div>
@@ -542,11 +542,11 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
         {/* RIGHT COLUMN: Interactive AI Caregiver Co-Pilot */}
         <section className="lg:col-span-6 space-y-5 flex flex-col">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-600 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">
+            <div className="p-1.5 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-600">
               <Sparkles className="w-4 h-4 text-teal-500" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
+              <h2 className="text-base font-semibold text-zinc-900 tracking-tight">
                 AI Caregiver Co-Pilot Studio
               </h2>
               <p className="text-zinc-500 text-xs">Situational guidance & custom de-escalation builder</p>
@@ -554,8 +554,8 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
           </div>
 
           {/* Form Box */}
-          <div className="bg-white border border-zinc-200/90 rounded-2xl p-5 dark:bg-zinc-900 dark:border-zinc-800/90 shadow-sm space-y-4">
-            <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+          <div className="bg-white border border-zinc-200/90 rounded-2xl p-5 shadow-sm space-y-4">
+            <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
               Describe Any Situation or Crisis Scenario
             </label>
 
@@ -565,7 +565,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                 placeholder="Describe current situation e.g.: 'They locked themselves in the bedroom after an argument and are refusing to open...'"
                 value={situationText}
                 onChange={(e) => setSituationText(e.target.value)}
-                className="w-full p-3.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100 placeholder-zinc-400 text-xs focus:outline-none focus:border-zinc-400 transition resize-none"
+                className="w-full p-3.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 text-xs focus:outline-none focus:border-zinc-400 transition resize-none"
               />
 
               <button
@@ -574,7 +574,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                 className={`absolute bottom-3 right-3 p-1.5 rounded-lg transition ${
                   isListening
                     ? 'bg-rose-500 text-white border border-rose-600 animate-pulse'
-                    : 'bg-zinc-200 hover:bg-zinc-300 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300'
+                    : 'bg-zinc-200 hover:bg-zinc-300 text-zinc-700'
                 }`}
                 title={isListening ? 'Listening...' : 'Tap for voice input'}
               >
@@ -588,7 +588,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                 onClick={() =>
                   setSituationText("They locked themselves in the bedroom after an argument and won't answer.")
                 }
-                className="px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-950 dark:border-zinc-800 dark:hover:bg-zinc-800 dark:text-zinc-300 text-xs font-medium transition flex items-center gap-1.5"
+                className="px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-700 text-xs font-medium transition flex items-center gap-1.5"
               >
                 <Lock className="w-3 h-3 text-zinc-400" />
                 <span>Locked in Room</span>
@@ -597,7 +597,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                 onClick={() =>
                   setSituationText('They are hyperventilating and shouting that they want to give up.')
                 }
-                className="px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-950 dark:border-zinc-800 dark:hover:bg-zinc-800 dark:text-zinc-300 text-xs font-medium transition flex items-center gap-1.5"
+                className="px-2.5 py-1 rounded-xl bg-zinc-100 border border-zinc-200 hover:bg-zinc-200 text-zinc-700 text-xs font-medium transition flex items-center gap-1.5"
               >
                 <AlertTriangle className="w-3 h-3 text-zinc-400" />
                 <span>Active Panic & Yelling</span>
@@ -607,7 +607,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
             <button
               onClick={(e) => handleCopilotSubmit(e)}
               disabled={copilotLoading || !situationText}
-              className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold dark:bg-zinc-800 dark:hover:bg-zinc-700 transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider shadow-sm border border-zinc-800 dark:border-zinc-700/80 disabled:opacity-40"
+              className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold transition flex items-center justify-center gap-2 text-xs uppercase tracking-wider shadow-sm border border-zinc-800 disabled:opacity-40"
             >
               <Sparkles className="w-3.5 h-3.5 text-teal-400" />
               <span>{copilotLoading ? 'Synthesizing...' : 'Generate Guidance'}</span>
@@ -616,7 +616,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
 
           {/* Co-Pilot Response Generation Card (Strands Animation) */}
           {copilotLoading && (
-            <div className="w-full bg-white/80 border border-zinc-200/80 rounded-2xl p-6 dark:bg-zinc-900/80 dark:border-zinc-800/80 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[160px] backdrop-blur-md">
+            <div className="w-full bg-white/80 border border-zinc-200/80 rounded-2xl p-6 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[160px] backdrop-blur-md">
               <div className="absolute inset-0 pointer-events-none opacity-90">
                 <Strands
                   colors={['#06B6D4', '#10B981', '#7C3AED']}
@@ -635,10 +635,10 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
               </div>
 
               <div className="relative z-10 space-y-1.5">
-                <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-zinc-900 uppercase tracking-wider">
                   Synthesizing De-Escalation Guidance...
                 </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-zinc-500">
                   Generating personalized scripts & psychological boundary rules.
                 </p>
               </div>
@@ -649,15 +649,15 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
           {copilotResult && !copilotLoading && (
             <div className="space-y-3.5">
               {/* Card 1: Script */}
-              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 dark:bg-zinc-900 dark:border-zinc-800/90 space-y-2.5 shadow-sm">
+              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 space-y-2.5 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100 font-semibold text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-zinc-900 font-semibold text-xs uppercase tracking-wider">
                     <MessageSquare className="w-3.5 h-3.5 text-teal-500" />
                     <span>De-Escalation Script</span>
                   </div>
                   <button
                     onClick={() => copyToClipboard(copilotResult.de_escalation_script, 'copilot')}
-                    className="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:border-zinc-700/60 dark:text-zinc-300 text-xs font-medium flex items-center gap-1 transition"
+                    className="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 text-xs font-medium flex items-center gap-1 transition"
                   >
                     {copiedScript ? (
                       <Check className="w-3 h-3 text-emerald-500" />
@@ -668,21 +668,21 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                   </button>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-zinc-900 dark:bg-zinc-950 dark:border-zinc-800/80 dark:text-zinc-100 text-xs md:text-sm leading-relaxed font-medium italic">
+                <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-zinc-900 text-xs md:text-sm leading-relaxed font-medium italic">
                   "{copilotResult.de_escalation_script}"
                 </div>
               </div>
 
               {/* Card 2: Psychological Boundaries */}
-              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 dark:bg-zinc-900 dark:border-zinc-800/90 space-y-2.5 shadow-sm">
-                <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-semibold text-xs uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 space-y-2.5 shadow-sm">
+                <div className="flex items-center gap-1.5 text-rose-600 font-semibold text-xs uppercase tracking-wider">
                   <AlertOctagon className="w-3.5 h-3.5 text-rose-500" />
                   <span>Psychological Boundaries (Actions to Avoid)</span>
                 </div>
 
                 <ul className="space-y-1.5">
                   {copilotResult.psychological_boundaries.map((boundary, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-zinc-700 leading-relaxed">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0"></span>
                       <span>{boundary}</span>
                     </li>
@@ -691,13 +691,13 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
               </div>
 
               {/* Card 3: Tone */}
-              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 dark:bg-zinc-900 dark:border-zinc-800/90 space-y-2.5 shadow-sm">
-                <div className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100 font-semibold text-xs uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-white border border-zinc-200/90 space-y-2.5 shadow-sm">
+                <div className="flex items-center gap-1.5 text-zinc-900 font-semibold text-xs uppercase tracking-wider">
                   <Volume2 className="w-3.5 h-3.5 text-zinc-400" />
                   <span>Vocal Tone & Posture</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-zinc-700 dark:bg-zinc-950 dark:border-zinc-800/80 dark:text-zinc-300 text-xs leading-relaxed">
+                <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-zinc-700 text-xs leading-relaxed">
                   {copilotResult.recommended_tone}
                 </div>
               </div>
@@ -709,17 +709,17 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
 
       {/* Caregiver Settings Modal */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-sm dark:bg-zinc-950/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800 rounded-2xl p-6 shadow-2xl relative space-y-4">
+        <div className="fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white border border-zinc-200 rounded-2xl p-6 shadow-2xl relative space-y-4">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-zinc-200/80 dark:border-zinc-800/80 pb-3">
+            <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-lg bg-zinc-100 border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300">
+                <div className="p-2 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-700">
                   <Settings className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Caregiver Settings</h3>
+                  <h3 className="text-sm font-semibold text-zinc-900">Caregiver Settings</h3>
                   <p className="text-zinc-500 text-xs">Manage your profile details</p>
                 </div>
               </div>
@@ -727,7 +727,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition text-xs"
+                className="p-1 rounded-lg hover:bg-zinc-100 text-zinc-400 hover:text-zinc-200 transition text-xs"
               >
                 ✕
               </button>
@@ -747,7 +747,7 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
               className="space-y-4 pt-1"
             >
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
                   Full Name
                 </label>
                 <input
@@ -755,12 +755,12 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                   required
                   value={caregiverName}
                   onChange={(e) => setCaregiverName(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100 text-xs focus:outline-none focus:border-zinc-400"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 text-xs focus:outline-none focus:border-zinc-400"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
                   Email Address
                 </label>
                 <input
@@ -768,21 +768,21 @@ export default function CaregiverPortal({ user, onUpdateUser, onLogout }) {
                   required
                   value={caregiverEmail}
                   onChange={(e) => setCaregiverEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100 text-xs focus:outline-none focus:border-zinc-400"
+                  className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 text-xs focus:outline-none focus:border-zinc-400"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200/80">
                 <button
                   type="button"
                   onClick={() => setShowSettingsModal(false)}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 text-xs font-medium transition"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 text-xs font-medium transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-teal-600 dark:hover:bg-teal-500 text-xs font-semibold transition"
+                  className="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition"
                 >
                   Save Profile
                 </button>

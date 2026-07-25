@@ -375,10 +375,6 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
     }
   };
 
-  useEffect(() => {
-    document.documentElement.classList.remove('dark');
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 selection:bg-zinc-200">
       
@@ -463,10 +459,10 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
         {/* Emergency Voice Hub */}
         <div className="w-full flex flex-col items-center text-center space-y-6">
           <div className="space-y-1.5">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-zinc-900">
               Instant Recovery Grounding
             </h1>
-            <p className="text-zinc-600 text-xs md:text-sm dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+            <p className="text-zinc-600 text-xs md:text-sm max-w-md mx-auto leading-relaxed">
               Tap the crisis button or record your distress statement to receive immediate grounding guidance.
             </p>
           </div>
@@ -486,7 +482,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
               onTouchStart={handlePressStart}
               onTouchEnd={handlePressEnd}
               disabled={loading}
-              className={`w-36 h-36 md:w-44 md:h-44 rounded-full bg-white hover:bg-zinc-100 border-2 dark:bg-zinc-900 dark:hover:bg-zinc-800/90 transition-all transform active:scale-95 cursor-pointer group flex flex-col items-center justify-center gap-2 text-zinc-100 shadow-xl ${
+              className={`w-36 h-36 md:w-44 md:h-44 rounded-full bg-white hover:bg-zinc-100 border-2 transition-all transform active:scale-95 cursor-pointer group flex flex-col items-center justify-center gap-2 text-zinc-900 shadow-lg ${
                 isListening
                   ? 'border-rose-500 bg-rose-950/40 ring-4 ring-rose-500/20'
                   : 'border-rose-600/40 hover:border-rose-500'
@@ -507,7 +503,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                 </div>
               )}
 
-              <span className="font-semibold text-xs md:text-sm uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+              <span className="font-semibold text-xs md:text-sm uppercase tracking-wider text-zinc-800">
                 {isListening
                   ? 'LISTENING...'
                   : loading && activeTrigger === 'crisis'
@@ -522,7 +518,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
 
           {/* Live Voice Recording & Real-time Text Card (Active when listening) */}
           {isListening && (
-            <div className="w-full max-w-lg bg-white border border-rose-300/60 dark:bg-zinc-900 dark:border-rose-800/60 rounded-2xl p-4 shadow-xl space-y-3 text-left animate-subtle-pulse">
+            <div className="w-full max-w-lg bg-white border border-rose-300/60 rounded-2xl p-4 shadow-xl space-y-3 text-left animate-subtle-pulse">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-rose-400 font-medium text-xs uppercase tracking-wider">
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
@@ -537,9 +533,9 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
               </div>
 
               {/* Live Transcribed Text */}
-              <div className="p-3 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-900 text-xs md:text-sm leading-relaxed min-h-[50px] flex items-center dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100">
+              <div className="p-3 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-900 text-xs md:text-sm leading-relaxed min-h-[50px] flex items-center">
                 {inputText ? (
-                  <span className="text-zinc-100 font-medium">"{inputText}"</span>
+                  <span className="text-zinc-900 font-medium">"{inputText}"</span>
                 ) : (
                   <span className="text-zinc-500 italic">Speak now... your words will appear here in real time.</span>
                 )}
@@ -551,7 +547,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                   onClick={() => {
                     toggleSpeechRecognition();
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-xs font-medium transition"
+                  className="px-3 py-1.5 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-zinc-700 text-xs font-medium transition"
                 >
                   Cancel Voice
                 </button>
@@ -572,14 +568,14 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
           )}
 
           {/* Speech-to-Text Input Bar */}
-          <div className="w-full max-w-lg bg-white/90 border border-zinc-200 dark:bg-zinc-900/90 dark:border-zinc-800 rounded-xl p-2 flex items-center gap-2 shadow-sm">
+          <div className="w-full max-w-lg bg-white/90 border border-zinc-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
             <button
               type="button"
               onClick={toggleSpeechRecognition}
               className={`p-2 rounded-lg transition ${
                 isListening
                   ? 'bg-rose-950 border border-rose-800 text-rose-300'
-                  : 'bg-zinc-200 hover:bg-zinc-300 text-zinc-600 hover:text-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+                  : 'bg-zinc-200 hover:bg-zinc-300 text-zinc-600 hover:text-zinc-800'
               }`}
               title={isListening ? 'Listening...' : 'Tap for voice input'}
             >
@@ -591,14 +587,14 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
               placeholder={isListening ? "Listening to your voice..." : "Or type what you are experiencing..."}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="flex-1 bg-transparent text-zinc-900 placeholder-zinc-400 dark:text-zinc-100 dark:placeholder-zinc-500 text-xs focus:outline-none"
+              className="flex-1 bg-transparent text-zinc-900 placeholder-zinc-400 text-xs focus:outline-none"
               onKeyDown={(e) => e.key === 'Enter' && !loading && triggerCrisis(null, 'text')}
             />
 
             <button
               onClick={() => triggerCrisis(null, 'text')}
               disabled={loading || (!inputText && !isListening)}
-              className="p-2 rounded-lg bg-zinc-200 hover:bg-zinc-300 disabled:opacity-40 text-zinc-800 border border-zinc-300/60 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 dark:border-zinc-700/60 transition"
+              className="p-2 rounded-lg bg-zinc-200 hover:bg-zinc-300 disabled:opacity-40 text-zinc-800 border border-zinc-300/60 transition"
               title="Submit Statement"
             >
               {loading && activeTrigger === 'text' ? (
@@ -626,8 +622,8 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                     disabled={loading}
                     className={`p-2.5 text-left rounded-xl border text-xs font-medium transition flex items-center gap-2 ${
                       isActive
-                        ? 'bg-zinc-200 border-rose-400/60 text-zinc-900 dark:bg-zinc-800 dark:border-rose-500/40 dark:text-zinc-100'
-                        : 'bg-white/90 hover:bg-zinc-100 border-zinc-200 text-zinc-700 dark:bg-zinc-900/80 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed'
+                        ? 'bg-zinc-200 border-rose-400/60 text-zinc-900'
+                        : 'bg-white/90 hover:bg-zinc-100 border-zinc-200 text-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed'
                     }`}
                   >
                     {isActive ? (
@@ -644,7 +640,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
         </div>
 
         {loading && (
-          <div className="w-full max-w-xl bg-white/80 border border-zinc-200 dark:bg-zinc-900/80 dark:border-zinc-800 rounded-2xl p-7 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[170px] backdrop-blur-md">
+          <div className="w-full max-w-xl bg-white/80 border border-zinc-200 rounded-2xl p-7 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[170px] backdrop-blur-md">
             {/* Animated Strands Background */}
             <div className="absolute inset-0 pointer-events-none opacity-90">
               <Strands
@@ -664,7 +660,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
             </div>
 
             <div className="relative z-10 space-y-1.5">
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">Generating Grounding Guidance...</p>
+              <p className="text-sm font-semibold text-zinc-900 tracking-tight">Generating Grounding Guidance...</p>
               <p className="text-xs text-zinc-500 max-w-sm mx-auto">Take a slow breath — your compassionate response is being synthesized.</p>
             </div>
           </div>
@@ -700,7 +696,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={toggleAudio}
-                    className="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center transition shrink-0 border border-zinc-800"
+                    className="w-8 h-8 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-zinc-800 flex items-center justify-center transition shrink-0 border border-zinc-300"
                   >
                     {isPlayingAudio ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                   </button>
@@ -836,7 +832,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                   <button
                     type="submit"
                     disabled={configSaving}
-                    className="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs transition border border-zinc-800 shadow-sm"
+                    className="px-4 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs transition border border-zinc-700 shadow-sm"
                   >
                     {configSaving ? 'Saving...' : 'Save Caregiver'}
                   </button>
@@ -900,7 +896,7 @@ export default function UserPortal({ user, onUpdateUser, onLogout }) {
                   <button
                     type="button"
                     onClick={() => setShowSettingsModal(false)}
-                    className="px-4 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 font-semibold text-white text-xs transition border border-zinc-800 shadow-sm"
+                    className="px-4 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-semibold text-white text-xs transition border border-zinc-700 shadow-sm"
                   >
                     Done
                   </button>
