@@ -348,3 +348,10 @@ async def caregiver_copilot(payload: CaregiverCoPilotRequest):
 @app.get("/api/v1/health")
 async def health_check():
     return {"status": "ok", "app": "Anchor Dual-Portal Engine", "version": "2.0"}
+
+# Serve frontend build static files if dist directory exists (for single Render service deployment)
+from fastapi.staticfiles import StaticFiles
+dist_path = Path(__file__).parent.parent / "dist"
+if dist_path.exists():
+    app.mount("/", StaticFiles(directory=str(dist_path), html=True), name="frontend")
+
