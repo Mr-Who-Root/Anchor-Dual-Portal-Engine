@@ -27,9 +27,9 @@ def send_email_alert(to_email: str, user_name: str, risk_level: str, user_statem
         <html>
         <body style="font-family: Arial, sans-serif; background-color: #0f172a; color: #f8fafc; padding: 20px;">
             <div style="max-width: 600px; margin: 0 auto; background-color: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155;">
-                <h2 style="color: #f43f5e; margin-top: 0;">Anchor Crisis Alert Notification</h2>
+                <h2 style="color: #f43f5e; margin-top: 0;">BridgeWay Crisis Alert Notification</h2>
                 <p style="color: #e2e8f0;">Hello,</p>
-                <p style="color: #cbd5e1;"><strong>{user_name}</strong> has triggered a crisis alert via the <strong>Anchor Recovery Engine</strong>.</p>
+                <p style="color: #cbd5e1;"><strong>{user_name}</strong> has triggered a crisis alert via the <strong>BridgeWay Recovery Engine</strong>.</p>
 
                 <div style="background-color: #0f172a; border-left: 4px solid #f43f5e; padding: 12px; margin: 16px 0; border-radius: 4px;">
                     <p style="margin: 0; color: #cbd5e1;"><strong>Urgency Level:</strong> <span style="color: #f43f5e; font-weight: bold;">{risk_level}</span></p>
@@ -41,7 +41,7 @@ def send_email_alert(to_email: str, user_name: str, risk_level: str, user_statem
                     <p style="margin: 0; color: #f1f5f9;">{caregiver_action}</p>
                 </div>
 
-                <p style="font-size: 12px; color: #94a3b8; margin-top: 24px;">This is an automated alert from Anchor Dual-Portal Engine.</p>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 24px;">This is an automated alert from BridgeWay Dual-Portal Engine.</p>
             </div>
         </body>
         </html>

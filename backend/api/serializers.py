@@ -51,12 +51,19 @@ class TriageResponseSerializer(serializers.Serializer):
 
 class CoPilotRequestSerializer(serializers.Serializer):
     situation_description = serializers.CharField()
+    alert_id = serializers.IntegerField(required=False, allow_null=True)
 
 
 class CoPilotResponseSerializer(serializers.Serializer):
     de_escalation_script = serializers.CharField()
     psychological_boundaries = serializers.ListField(child=serializers.CharField())
     recommended_tone = serializers.CharField()
+
+
+class UserAlertSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CrisisAlert
+        fields = ["id", "timestamp", "input_text", "risk_level", "user_grounding_script"]
 
 
 class AlertSerializer(serializers.ModelSerializer):

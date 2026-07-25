@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 
 
 class UserProfile(models.Model):
-    """Extends Django User with Anchor-specific fields."""
+    """Extends Django User with BridgeWay-specific fields."""
 
     ROLE_CHOICES = [
         ("USER", "Recovery User"),

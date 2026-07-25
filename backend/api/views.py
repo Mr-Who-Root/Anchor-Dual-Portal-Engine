@@ -9,7 +9,7 @@ from .serializers import (
     SignupSerializer, LoginSerializer, CaregiverConfigSerializer,
     TriageRequestSerializer, TriageResponseSerializer,
     CoPilotRequestSerializer, CoPilotResponseSerializer,
-    AlertSerializer,
+    AlertSerializer, UserAlertSerializer,
 )
 from .gemini_client import triage_with_gemini, copilot_with_gemini
 from .email_service import send_email_alert
@@ -176,6 +176,21 @@ def user_triage(request):
 # ------------------- CAREGIVER PORTAL -------------------
 
 @api_view(["GET"])
+def user_alerts(request):
+    user_email = request.query_params.get("user_email", "").lower().strip()
+    if not user_email:
+        return Response({"detail": "user_email query param required"}, status=400)
+
+    user_obj = User.objects.filter(email__iexact=user_email).first()
+    if not user_obj:
+        return Response([])
+
+    alerts = CrisisAlert.objects.filter(user=user_obj)[:25]
+    serializer = UserAlertSerializer(alerts, many=True)
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
 def caregiver_alerts(request):
     caregiver_email = request.query_params.get("caregiver_email", "").lower().strip()
 
@@ -196,6 +211,8 @@ def caregiver_copilot(request):
     serializer = CoPilotRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     situation = serializer.validated_data["situation_description"]
+
+    alert_id = serializer.validated_data.get("alert_id")
 
     # Try Gemini first
     result = copilot_with_gemini(situation)
@@ -234,6 +251,16 @@ def caregiver_copilot(request):
             "recommended_tone": tone,
         }
 
+    # Save to database if alert_id is provided
+    if alert_id:
+        try:
+            alert_obj = CrisisAlert.objects.filter(id=alert_id).first()
+            if alert_obj and result.get("de_escalation_script"):
+                alert_obj.caregiver_script = result["de_escalation_script"]
+                alert_obj.save()
+        except Exception as e:
+            print(f"Error persisting caregiver_script to alert #{alert_id}: {e}")
+
     return Response(result)
 
 
@@ -243,6 +270,6 @@ def caregiver_copilot(request):
 def health_check(request):
     return Response({
         "status": "ok",
-        "app": "Anchor Dual-Portal Engine",
+        "app": "BridgeWay Dual-Portal Engine",
         "version": "2.0",
     })

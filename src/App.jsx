@@ -3,27 +3,43 @@ import AuthScreen from './components/AuthScreen';
 import UserPortal from './components/UserPortal';
 import CaregiverPortal from './components/CaregiverPortal';
 
+const USER_STORAGE_KEY = 'bridgeway-user';
+
+function loadStoredUser() {
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredUser(user) {
+  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+}
+
+function clearStoredUser() {
+  localStorage.removeItem(USER_STORAGE_KEY);
+}
+
 export default function App() {
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(() => loadStoredUser());
 
   const handleLoginSuccess = (userData) => {
+    saveStoredUser(userData);
     setCurrentUser(userData);
   };
 
   const handleLogout = () => {
+    clearStoredUser();
     setCurrentUser(null);
   };
 
   const handleUpdateUser = (updatedData) => {
-    setCurrentUser((prev) => ({ ...prev, ...updatedData }));
-  };
-
-  const handleSwitchRole = () => {
-    if (!currentUser) return;
-    const newRole = currentUser.role === 'USER' ? 'CAREGIVER' : 'USER';
-    setCurrentUser({
-      ...currentUser,
-      role: newRole
+    setCurrentUser((prev) => {
+      const next = { ...prev, ...updatedData };
+      saveStoredUser(next);
+      return next;
     });
   };
 
@@ -38,13 +54,12 @@ export default function App() {
           user={currentUser}
           onUpdateUser={handleUpdateUser}
           onLogout={handleLogout}
-          onSwitchRole={handleSwitchRole}
         />
       ) : (
         <CaregiverPortal
           user={currentUser}
+          onUpdateUser={handleUpdateUser}
           onLogout={handleLogout}
-          onSwitchRole={handleSwitchRole}
         />
       )}
     </div>

@@ -9,6 +9,7 @@ import {
   User,
 } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import MagicRings from './MagicRings';
 
 export default function AuthScreen({ onLoginSuccess }) {
   const [activeRole, setActiveRole] = useState('USER');
@@ -64,55 +65,85 @@ export default function AuthScreen({ onLoginSuccess }) {
 
   if (!isSignup) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
+      <div className="min-h-screen bg-zinc-50 text-zinc-900 flex items-center justify-center px-4 py-12 relative overflow-hidden">
+        {/* MagicRings Full Bleed Background */}
+        <div className="absolute inset-0 w-full h-full pointer-events-none opacity-90 z-0">
+          <MagicRings
+            color="#0284C7"
+            colorTwo="#0D9488"
+            ringCount={7}
+            speed={0.8}
+            attenuation={8}
+            lineThickness={2.2}
+            baseRadius={0.28}
+            radiusStep={0.12}
+            scaleRate={0.12}
+            opacity={0.85}
+            noiseAmount={0.05}
+            followMouse={true}
+            mouseInfluence={0.15}
+            hoverScale={1.15}
+            parallax={0.04}
+            clickBurst={true}
+          />
+        </div>
+
+        <div className="w-full max-w-md relative z-10">
+          {/* Logo & Header */}
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-semibold text-zinc-100 tracking-tight">
-              Welcome back
+            <div className="flex justify-center mb-4">
+              <img
+                src="/bridgeway-logo.png"
+                alt="BridgeWay Logo"
+                className="w-16 h-16 rounded-2xl shadow-md border border-zinc-200 object-cover"
+              />
+            </div>
+            <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+              Welcome to BridgeWay
             </h1>
-            <p className="mt-2 text-sm text-zinc-400">
-              Sign in to your recovery or caregiver portal
+            <p className="mt-2 text-xs md:text-sm text-zinc-500">
+              Sign in to access your recovery portal or caregiver dashboard
             </p>
           </div>
 
-          <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 md:p-8 shadow-xl">
+          <div className="bg-white/95 border border-zinc-200/90 rounded-2xl p-6 md:p-8 shadow-xl backdrop-blur-md">
             {errorMsg && (
-              <div className="mb-5 p-3 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs font-medium">
+              <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
                 {errorMsg}
               </div>
             )}
 
             <form onSubmit={handleAuth} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Email
+                <label className="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">
+                  Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type="email"
                     required
-                    placeholder="you@example.com"
+                    placeholder="user@bridgeway.org"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 transition"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                <label className="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type="password"
                     required
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 text-sm focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 transition"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition"
                   />
                 </div>
               </div>
@@ -120,29 +151,31 @@ export default function AuthScreen({ onLoginSuccess }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 py-2.5 px-4 rounded-xl font-medium text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition flex items-center justify-center gap-2 text-sm"
+                className="w-full mt-2 py-2.5 px-4 rounded-xl font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 disabled:opacity-60 transition flex items-center justify-center gap-2 text-sm shadow-md"
               >
                 {loading ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Sign in</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>Sign In</span>
+                    <ArrowRight className="w-4 h-4 text-zinc-300" />
                   </>
                 )}
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-zinc-500">
-              Don&apos;t have an account?{' '}
-              <button
-                type="button"
-                onClick={() => switchMode(true)}
-                className="text-indigo-400 hover:text-indigo-300 font-medium transition"
-              >
-                Create one
-              </button>
-            </p>
+            <div className="mt-6 pt-5 border-t border-zinc-200/80 text-center">
+              <p className="text-xs text-zinc-500">
+                New to BridgeWay?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode(true)}
+                  className="text-zinc-900 font-semibold hover:underline transition"
+                >
+                  Create an account
+                </button>
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -150,121 +183,148 @@ export default function AuthScreen({ onLoginSuccess }) {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex items-center justify-center px-4 py-12 relative overflow-hidden">
+      {/* MagicRings Full Bleed Background */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none opacity-90 z-0">
+        <MagicRings
+          color="#0284C7"
+          colorTwo="#0D9488"
+          ringCount={7}
+          speed={0.8}
+          attenuation={8}
+          lineThickness={2.2}
+          baseRadius={0.28}
+          radiusStep={0.12}
+          scaleRate={0.12}
+          opacity={0.85}
+          noiseAmount={0.05}
+          followMouse={true}
+          mouseInfluence={0.15}
+          hoverScale={1.15}
+          parallax={0.04}
+          clickBurst={true}
+        />
+      </div>
+
+      <div className="w-full max-w-md relative z-10">
+        {/* Logo & Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 mb-5">
-            <UserPlus className="w-5 h-5 text-emerald-400" />
+          <div className="flex justify-center mb-4">
+            <img
+              src="/bridgeway-logo.png"
+              alt="BridgeWay Logo"
+              className="w-16 h-16 rounded-2xl shadow-md border border-zinc-200 object-cover"
+            />
           </div>
-          <h1 className="text-2xl font-semibold text-zinc-100 tracking-tight">
-            Create your account
+          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+            Join BridgeWay
           </h1>
-          <p className="mt-2 text-sm text-zinc-400">
-            Choose your portal and set up access in under a minute
+          <p className="mt-2 text-xs md:text-sm text-zinc-500">
+            Choose your role and set up access in under a minute
           </p>
         </div>
 
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 md:p-8 shadow-xl">
-          <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-3">
-            I am signing up as
+        <div className="bg-white/95 border border-zinc-200/90 rounded-2xl p-6 md:p-8 shadow-xl backdrop-blur-md">
+          <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-3">
+            Select Your Portal Role
           </p>
 
           <div className="grid grid-cols-2 gap-3 mb-6">
             <button
               type="button"
               onClick={() => setActiveRole('USER')}
-              className={`text-left p-4 rounded-xl border transition-all ${
+              className={`text-left p-3.5 rounded-xl border transition-all ${
                 activeRole === 'USER'
-                  ? 'bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20'
-                  : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
+                  ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
+                  : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300 text-zinc-600'
               }`}
             >
               <ShieldAlert
-                className={`w-5 h-5 mb-2 ${
-                  activeRole === 'USER' ? 'text-indigo-400' : 'text-zinc-500'
+                className={`w-4 h-4 mb-1.5 ${
+                  activeRole === 'USER' ? 'text-rose-600' : 'text-zinc-400'
                 }`}
               />
-              <p className="text-sm font-medium text-zinc-100">Recovery User</p>
-              <p className="mt-1 text-xs text-zinc-500 leading-relaxed">
-                Crisis grounding & caregiver alerts
+              <p className="text-xs font-semibold text-zinc-900">Recovery User</p>
+              <p className="mt-0.5 text-[10px] text-zinc-500 leading-relaxed">
+                Grounding & alerts
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveRole('CAREGIVER')}
-              className={`text-left p-4 rounded-xl border transition-all ${
+              className={`text-left p-3.5 rounded-xl border transition-all ${
                 activeRole === 'CAREGIVER'
-                  ? 'bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/20'
-                  : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
+                  ? 'bg-zinc-100 border-zinc-300 text-zinc-900 shadow-sm'
+                  : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300 text-zinc-600'
               }`}
             >
               <HeartHandshake
-                className={`w-5 h-5 mb-2 ${
-                  activeRole === 'CAREGIVER' ? 'text-emerald-400' : 'text-zinc-500'
+                className={`w-4 h-4 mb-1.5 ${
+                  activeRole === 'CAREGIVER' ? 'text-teal-600' : 'text-zinc-400'
                 }`}
               />
-              <p className="text-sm font-medium text-zinc-100">Caregiver</p>
-              <p className="mt-1 text-xs text-zinc-500 leading-relaxed">
-                Monitor alerts & de-escalation scripts
+              <p className="text-xs font-semibold text-zinc-900">Caregiver</p>
+              <p className="mt-0.5 text-[10px] text-zinc-500 leading-relaxed">
+                Co-Pilot guidance
               </p>
             </button>
           </div>
 
           {errorMsg && (
-            <div className="mb-5 p-3 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs font-medium">
+            <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
               {errorMsg}
             </div>
           )}
 
           <form onSubmit={handleAuth} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                Full name
+              <label className="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">
+                Full Name
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <input
                   type="text"
                   required
-                  placeholder="Alex Rivera"
+                  placeholder="Full Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 text-sm focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 transition"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                Email
+              <label className="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">
+                Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <input
                   type="email"
                   required
-                  placeholder="you@example.com"
+                  placeholder="user@bridgeway.org"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 text-sm focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 transition"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <input
                   type="password"
                   required
-                  placeholder="Create a password"
+                  placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 text-sm focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 transition"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:border-zinc-400 focus:bg-white transition"
                 />
               </div>
             </div>
@@ -272,35 +332,31 @@ export default function AuthScreen({ onLoginSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className={`w-full mt-2 py-2.5 px-4 rounded-xl font-medium text-white disabled:opacity-60 transition flex items-center justify-center gap-2 text-sm ${
-                activeRole === 'USER'
-                  ? 'bg-indigo-600 hover:bg-indigo-500'
-                  : 'bg-emerald-600 hover:bg-emerald-500'
-              }`}
+              className="w-full mt-2 py-2.5 px-4 rounded-xl font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 disabled:opacity-60 transition flex items-center justify-center gap-2 text-sm shadow-md"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>
-                    Create {activeRole === 'USER' ? 'Recovery' : 'Caregiver'} account
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
+                  <UserPlus className="w-4 h-4 text-zinc-300" />
+                  <span>Create Account</span>
                 </>
               )}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-zinc-500">
-            Already have an account?{' '}
-            <button
-              type="button"
-              onClick={() => switchMode(false)}
-              className="text-emerald-400 hover:text-emerald-300 font-medium transition"
-            >
-              Sign in
-            </button>
-          </p>
+          <div className="mt-6 pt-5 border-t border-zinc-200/80 text-center">
+            <p className="text-xs text-zinc-500">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => switchMode(false)}
+                className="text-zinc-900 font-semibold hover:underline transition"
+              >
+                Sign in
+              </button>
+            </p>
+          </div>
         </div>
       </div>
     </div>

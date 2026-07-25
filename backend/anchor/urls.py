@@ -12,7 +12,7 @@ dist_index = Path(__file__).resolve().parent.parent.parent / "dist" / "index.htm
 def serve_frontend(request):
     if dist_index.exists():
         return HttpResponse(dist_index.read_text(), content_type="text/html")
-    return HttpResponse("Anchor Dual-Portal Engine API is running. Frontend not built yet.", content_type="text/plain")
+    return HttpResponse("BridgeWay Dual-Portal Engine API is running. Frontend not built yet.", content_type="text/plain")
 
 # Catch-all pattern at the end
 urlpatterns += [

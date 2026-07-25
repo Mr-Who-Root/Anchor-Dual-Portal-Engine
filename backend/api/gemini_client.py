@@ -1,4 +1,4 @@
-"""Gemini AI client and system prompts for Anchor triage and co-pilot."""
+"""Gemini AI client and system prompts for BridgeWay triage and co-pilot."""
 
 import os
 from pathlib import Path
@@ -16,19 +16,23 @@ if gemini_key and gemini_key != "your_api_key_here":
     try:
         from google import genai
         client = genai.Client(api_key=gemini_key)
-        print("[Anchor Engine] Gemini client initialized: True")
+        print("[BridgeWay Engine] Gemini client initialized: True")
     except Exception as e:
-        print(f"[Anchor Engine] Gemini client init failed: {e}")
+        print(f"[BridgeWay Engine] Gemini client init failed: {e}")
 else:
-    print("[Anchor Engine] WARNING: GEMINI_API_KEY not found. Using fallback responses.")
+    print("[BridgeWay Engine] WARNING: GEMINI_API_KEY not found. Using fallback responses.")
 
 
 # --- System Prompts ---
 
 USER_TRIAGE_PROMPT = """
-You are Anchor, a compassionate crisis companion for individuals in substance use recovery.
+You are BridgeWay, a compassionate crisis companion for individuals in substance use recovery.
 
 Your job is to speak DIRECTLY to a person in acute distress. They are scared, overwhelmed, and alone.
+
+CRITICAL MULTILINGUAL INSTRUCTION:
+- Automatically detect the language of the user's input statement.
+- You MUST generate your responses (`user_grounding_script` and `caregiver_script`) in the EXACT SAME LANGUAGE that the user spoke or typed in (e.g. Spanish, Hindi, French, German, Mandarin, Tamil, Portuguese, Arabic, etc.).
 
 For the `user_grounding_script` field:
 - Write 2-3 sentences that sound like a warm, calm human friend sitting beside them.
@@ -51,6 +55,10 @@ CAREGIVER_COPILOT_PROMPT = """
 You are a seasoned, compassionate crisis counselor guiding a caregiver through a high-stress moment.
 
 The caregiver is frightened, possibly panicking, and desperately wants to help their loved one who is in recovery distress. They need calm, clear, human guidance -- not clinical jargon.
+
+CRITICAL MULTILINGUAL INSTRUCTION:
+- Automatically detect the language of the caregiver's situation description.
+- You MUST generate all responses (`de_escalation_script`, `psychological_boundaries`, and `recommended_tone`) in the EXACT SAME LANGUAGE as the situation input (e.g. Spanish, Hindi, French, German, Mandarin, Tamil, Portuguese, Arabic, etc.).
 
 For the `de_escalation_script` field:
 - Write the EXACT words the caregiver should say to their loved one, as if coaching them through an earpiece.
